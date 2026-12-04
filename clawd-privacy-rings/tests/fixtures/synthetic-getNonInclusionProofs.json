@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "result": {
+    "context": { "slot": 467025624, "blockTime": 1794164634 },
+    "proofs": [
+      {
+        "leaf": "3sXzAkn2sAfR5eGgjzFGbLyKuRm31QsG9wpguYwfKFcm",
+        "lowElement": "11111111111111111111111111111111",
+        "lowElementIndex": 0,
+        "highElement": "3WZrxVTk1U5wne5vCFeCt4KiN2bxfFG6LPeAtHXGfWhC",
+        "highElementIndex": 1,
+        "merkleContext": { "tree": "777pvSGe5LaBd9nCczvE2FXEauiwtfGJ5XRpjKyniGor", "treeType": 4 },
+        "path": ["11111111111111111111111111111111"],
+        "root": "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M",
+        "rootIndex": 1,
+        "rootSeq": 2
+      }
+    ]
+  }
+}

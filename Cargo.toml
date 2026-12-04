@@ -1,5 +1,9 @@
 [workspace]
 members = [
+    "clawd-chain-cluster",
+    "clawd-pq-key-registry-interface",
+    "clawd-pq-signatures",
+    "clawd-privacy-rings",
     "account",
     "account-info",
     "account-view",

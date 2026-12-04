@@ -1,0 +1,21 @@
+[package]
+name = "clawd-chain-cluster"
+description = "Clawd Chain cluster constants, public endpoints and CLAWD unit formatting."
+version = "0.1.0"
+authors = ["Clawd Chain developers"]
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[dependencies]
+solana-address = { workspace = true, features = ["decode"] }
+solana-hash = { workspace = true, features = ["decode", "std"] }
+thiserror = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+hex = { workspace = true }
+
+[lints]
+workspace = true

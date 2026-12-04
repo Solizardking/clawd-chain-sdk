@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "method": "getEncryptedUtxosByTags",
+  "params": {
+    "tags": [
+      "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M"
+    ],
+    "filters": {
+      "slot": {
+        "gte": 467025494,
+        "lte": 467025494
+      }
+    },
+    "limit": 1
+  }
+}

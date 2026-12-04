@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "method": "getMerkleProofs",
+  "params": {
+    "treeAccount": "777pvSGe5LaBd9nCczvE2FXEauiwtfGJ5XRpjKyniGor",
+    "leaves": [
+      "SkgpyqjEjyfg2J3H9xjAcnPmpvqjvTL5PkckJBFKhaY"
+    ]
+  }
+}

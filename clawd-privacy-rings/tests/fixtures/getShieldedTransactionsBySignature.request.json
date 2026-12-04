@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "method": "getShieldedTransactionsBySignature",
+  "params": {
+    "txSignature": "5QVkeFTWxaAiwo1MBrDVvsLuLHoAfsvzXWz9pYDTUyFUkWipfVQ73XaUT74qfLau3HLyxsaoMRKWZGSmF6pdsfJf"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": "1",
+  "method": "getShieldedTransactionsByNullifiers",
+  "params": {
+    "nullifiers": [
+      "282dZeNR7hN6Lcj7oPFZok2qKuRZ5SHzzMzQr8AKwwXS"
+    ],
+    "limit": 1
+  }
+}
