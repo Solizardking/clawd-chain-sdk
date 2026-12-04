@@ -56,7 +56,8 @@ signatures; feature-gate ids; the new size limit.
 |---|---|---|
 | Scheme-agile signer trait + verify for SLH-DSA-SHA2-128s / SHAKE-128s (default), Falcon-512 (`falcon`), ML-DSA-44 (`ml-dsa`) | `clawd-pq-signatures` | experimental, unaudited; wraps RustCrypto `slh-dsa` 0.2.0 / `ml-dsa` 0.1.2 and `fn-dsa` 0.4.0 |
 | Key derivation from the existing Ed25519 seed (HKDF-SHA512, per scheme and index) | `clawd-pq-signatures::derive` | proposal; vectors in `vectors/pq-signatures-v1.json` |
-| Registry wire format: SHA-256 Merkle root over `(scheme_id, pk)` leaves, authority-bound commitment, inclusion proofs, `Register` / `Replace` / `Remove`, 120-byte record at PDA `["pq-key-registry", authority]`, reference processor | `clawd-pq-key-registry-interface` | proposal; placeholder program id `C1awdPQKeyRegistry1111111111111111111111111`; vectors in `vectors/pq-key-registry-v1.json` |
+| Registry wire format: SHA-256 Merkle root over `(scheme_id, pk)` leaves, authority-bound commitment, inclusion proofs, `Register` / `Replace` / `Remove`, 120-byte record at PDA `["pq-key-registry", authority]`, reference processor | `clawd-pq-key-registry-interface` | deployed on Clawd Chain as `ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD` (see §5a); vectors in `vectors/pq-key-registry-v1.json` (placeholder id `C1awdPQKeyRegistry1111111111111111111111111` retired) |
+| On-chain registry program (SBF, upgradeable, no validator fork); LiteSVM tests | `clawd-pq-key-registry-program` | **live on Clawd Chain**, experimental, unaudited |
 | Cluster constants and CLAWD units | `clawd-chain-cluster` | stable |
 
 Measured sizes and rough speed on this box (one Intel Xeon vCPU, release
@@ -102,7 +103,8 @@ Design decisions and why:
   Rent sysvar, not hard-code this.
 
 **This SDK does not make anything quantum-safe today.** No validator code
-verifies these signatures and no registry program exists on Clawd Chain.
+verifies these signatures. The registry program on Clawd Chain (§5a) only
+stores commitments; it does not verify PQ signatures.
 
 ## 4. What needs a validator fork and feature gates
 
@@ -126,7 +128,7 @@ lives in v4.3.2; the patches themselves are not written.
 
 1. **Now (SDK only).** This repo: freeze the vector formats with the Lean
    client, get review of the derivation and commitment construction.
-2. **Registry as an SBF program (no fork).** Implement
+2. **Registry as an SBF program (no fork). DONE 2026-12-04, see §5a.** Implement
    `clawd-pq-key-registry-interface` as an ordinary on-chain program,
    test it on a local `solana-test-validator`, then deploy to Clawd Chain
    with a real keypair-based program id. This gives wallets something to
@@ -142,6 +144,76 @@ lives in v4.3.2; the patches themselves are not written.
    them in a private fork of a single-validator chain would diverge from
    upstream for little security gain; the safest path for a small chain is
    to stay on stock Agave and activate Anza's gates when they land.
+
+## 5a. Registry program on Clawd Chain (deployed 2026-12-04)
+
+| | |
+|---|---|
+| Program id | `ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD` |
+| Loader | BPF upgradeable loader (v3); ProgramData `7vte2Y9NpvKUjP52zgQG5M7vr2rwtRUEib3JfLAyBidk` |
+| Upgrade authority | `4Q7P4iFSFFWcryjhN94Dua7HYsumxrav1Ewv5kmTxgr6` (bot hot test wallet) |
+| Deployed | slot 19,392,805, tx `bcMk8FSTdS6tvXgA3DDeBvJnMfA9HRTSvEqJ15sAgcsaA2uRhUXtruCT7FQU18h3hvqfLbFq9GDCRhGwd5T7YtB` |
+| Source | `clawd-pq-key-registry-program` (native Rust, ~75 KB `.so`) |
+| Record | 120 bytes at PDA `["pq-key-registry", authority]`, deposit = rent-exempt minimum (1,726,080 lamports today) |
+
+What it does: `Register` creates the record (authority signs and pays the
+deposit; a pre-funded PDA is topped up, allocated and assigned instead),
+`Replace` overwrites commitment + scheme list (authority signs), `Remove`
+closes the record and refunds all its lamports to the authority. Errors are
+`Custom(n)` with `n` from `clawd_pq_key_registry_program::processor::error_code`.
+
+**Limits.** It only stores and commits keys:
+
+* It does **not verify any PQ signature on chain** and cannot check that the
+  commitment is a well-formed Merkle root over real keys (it never sees the
+  keys). Authorization is the classical Ed25519 transaction signature, so a
+  quantum attacker who can forge Ed25519 can also replace a record. The
+  registry is only useful once something (off chain now, a precompile or
+  Anza's Phase 1 later) checks PQ signatures against these commitments
+  *and* freezes records registered before Q-day.
+* One record per Ed25519 authority. Up to 8 scheme ids; reserved schemes
+  (XMSS, LMS, Ax) are rejected.
+* The upgrade authority is a hot test wallet; anyone holding it can change
+  the program. Move it to a hardware key or a multisig, or make it immutable
+  (`solana program set-upgrade-authority <id> --final`), before relying on it.
+* Experimental and unaudited. Testnet chain, no value.
+
+**Tests.** `clawd-pq-key-registry-program/litesvm-tests` runs the built
+`.so` in LiteSVM (happy path checked against the interface's reference
+processor; unsigned authority, wrong-PDA, forged-record, double register,
+replace/remove before register, bad data, wrong system program, pre-funded
+PDA). It is outside the workspace because LiteSVM/Agave 4.x needs Rust ≥ 1.97:
+
+```sh
+cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
+cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
+python3 scripts/clawd/pq_registry_smoke.py <keypair.json>   # live end-to-end, ~15,000 lamports
+```
+
+Live smoke on 2026-12-04 (bot wallet, record `5jK2XeVftWVpyGrdGxNmvk2P7zWTim3Pf3EtTNdMYgJR`):
+register `4MwZ1zRh8AgUnqLHWT2bPpr66Z6zD4LHk3horPrd2Js19zg7W5wnQHoGerg7BoZtcVRsXMP3PJ1xFUBBtEfxgvCF`,
+replace `5Pi6zfdzDhrUBxh6fo6cqgSvwTYqzuk5jQm6VHKuFNEGwGLaY4hwPdRg36ZzTczP4dD9pHVsdD4nhcbqqaKMiGHe`,
+remove `4wEuQx9mB7Hp8sfPMivCiXTA7EtkgqibnFVJSHQWKZyfYujYMYL5iAYHzcKx2j5qJp8focrKiyCgAEuGrqpwzEvC`.
+
+**Upgrade** (upgrade-authority keypair required):
+
+```sh
+cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
+solana -u https://rpc.clawdchain.trade program deploy \
+  target/deploy/clawd_pq_key_registry_program.so \
+  --program-id ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD --upgrade-authority <authority.json> --use-rpc
+```
+
+**Rollback.**
+
+* To a previous build: redeploy the older `.so` with the command above
+  (`solana program dump ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD old.so` first if you want a copy of the current one).
+* To remove it entirely: `solana -u https://rpc.clawdchain.trade program close ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD --bypass-warning`
+  with the upgrade authority. This refunds the ProgramData rent (~0.525 CLAWD)
+  but **the program id can never be reused** and any open records become
+  orphaned (their rent stays locked), so ask owners to `Remove` first.
+* Nothing in the validator, genesis or feature set depends on the program,
+  so neither step needs a restart.
 
 ## 6. Risks
 
@@ -204,6 +276,6 @@ a TPU/QUIC client (P0–P2 done, P3 gossip v1, P5 slice 1).
 
 ## 9. Not done here
 
-No validator code, no deployed program, no feature gate, no contact with the
-live validator beyond read-only RPC calls (`getVersion`,
-`getMultipleAccounts` on three feature ids).
+No validator code and no feature gate. The only on-chain change is the
+ordinary registry program in §5a (deployed with a normal transaction; the
+validator, ledger and host were not touched).

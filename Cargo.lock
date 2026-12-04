@@ -675,6 +675,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "clawd-pq-key-registry-program"
+version = "0.1.0"
+dependencies = [
+ "clawd-pq-key-registry-interface",
+ "solana-account-info",
+ "solana-address",
+ "solana-clock",
+ "solana-cpi",
+ "solana-msg",
+ "solana-program-entrypoint",
+ "solana-program-error",
+ "solana-rent",
+ "solana-sdk-ids",
+ "solana-system-interface",
+]
+
+[[package]]
 name = "clawd-pq-signatures"
 version = "0.1.0"
 dependencies = [

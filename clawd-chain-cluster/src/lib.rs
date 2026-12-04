@@ -44,8 +44,16 @@ pub const BOOTSTRAP_VALIDATOR_IDENTITY: Address =
 pub const BOOTSTRAP_VALIDATOR_VOTE: Address =
     Address::from_str_const("6J5BtS3wGG4jsEwDLoKW9AghcT4fty1PfqNMVcMaQVBA");
 
-/// Faucet payout per wallet per cooldown window, in lamports (69 CLAWD).
-pub const FAUCET_PAYOUT_LAMPORTS: u64 = 69 * LAMPORTS_PER_CLAWD;
+/// Faucet payout per wallet per cooldown window, in lamports (6,942 CLAWD),
+/// as published by https://faucet.clawdchain.trade (checked 2026-12-04).
+pub const FAUCET_PAYOUT_LAMPORTS: u64 = 6_942 * LAMPORTS_PER_CLAWD;
+
+/// Faucet cap per source IP per cooldown window, in lamports (13,884 CLAWD,
+/// two wallet payouts).
+pub const FAUCET_IP_CAP_LAMPORTS: u64 = 2 * FAUCET_PAYOUT_LAMPORTS;
+
+/// Leading zero bits the faucet's proof-of-work challenge requires.
+pub const FAUCET_POW_BITS: u32 = 20;
 
 /// Faucet cooldown per wallet, in seconds (12 hours).
 pub const FAUCET_COOLDOWN_SECS: u64 = 12 * 60 * 60;
@@ -158,7 +166,10 @@ mod tests {
 
     #[test]
     fn faucet_constants() {
-        assert_eq!(format_clawd_with_symbol(FAUCET_PAYOUT_LAMPORTS), "69 CLAWD");
+        assert_eq!(format_clawd_with_symbol(FAUCET_PAYOUT_LAMPORTS), "6942 CLAWD");
+        assert_eq!(FAUCET_PAYOUT_LAMPORTS, 6_942_000_000_000);
+        assert_eq!(format_clawd_with_symbol(FAUCET_IP_CAP_LAMPORTS), "13884 CLAWD");
+        assert_eq!(FAUCET_POW_BITS, 20);
         assert_eq!(FAUCET_COOLDOWN_SECS, 43_200);
     }
 }

@@ -1,6 +1,6 @@
 # clawd-pq-key-registry-interface
 
-**EXPERIMENTAL proposal. Not deployed. Placeholder program id.**
+**EXPERIMENTAL, unaudited.** Implemented by [`clawd-pq-key-registry-program`](../clawd-pq-key-registry-program), deployed on Clawd Chain at `ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD`.
 
 Wire format for a post-quantum key registry: an Ed25519 authority commits to a
 SHA-256 Merkle root over up to 8 PQ public keys (one per scheme), bound to the

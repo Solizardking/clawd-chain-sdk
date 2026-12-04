@@ -26,8 +26,8 @@
         "registered_slot": 1000,
         "updated_slot": 2000
       },
-      "record_pda_base58": "AvUy9mSr9WG6dWq5GbjZKWdb2vbZrtU3H4vRE5oStf6E",
-      "record_pda_bump": 255,
+      "record_pda_base58": "DEwo3fVboBeJe3g9vAmp84HEn7xguh7vT2WjiSq4kLsJ",
+      "record_pda_bump": 252,
       "register_data_hex": "00b7854328b0c41dc73186fcae8eb7ea6c5d2d27e220ac2f2f893f599ced275c39011000",
       "remove_data_hex": "02",
       "replace_data_hex": "01b7854328b0c41dc73186fcae8eb7ea6c5d2d27e220ac2f2f893f599ced275c39011000"
@@ -65,8 +65,8 @@
         "registered_slot": 1000,
         "updated_slot": 2000
       },
-      "record_pda_base58": "AvUy9mSr9WG6dWq5GbjZKWdb2vbZrtU3H4vRE5oStf6E",
-      "record_pda_bump": 255,
+      "record_pda_base58": "DEwo3fVboBeJe3g9vAmp84HEn7xguh7vT2WjiSq4kLsJ",
+      "record_pda_bump": 252,
       "register_data_hex": "00b725d882595de2ca5f2a6a95eed1942b4f949accd0be006391a3970588539b0a0201001000",
       "remove_data_hex": "02",
       "replace_data_hex": "01b725d882595de2ca5f2a6a95eed1942b4f949accd0be006391a3970588539b0a0201001000"
@@ -111,7 +111,7 @@
         "registered_slot": 1000,
         "updated_slot": 2000
       },
-      "record_pda_base58": "BvimdnSJZ2kC5Pwi4z3K4fEGYg7Kdg8FDwUkVbrfWBht",
+      "record_pda_base58": "AtD2RkhmHyyHAMtccMFaGzy5uCghbAdjNWMwpc2FPvMu",
       "record_pda_bump": 254,
       "register_data_hex": "00616583d4b745d4859c9b6597ac1a9ead636d6caa5cd149a7208ef9aa2c25927903010010002000",
       "remove_data_hex": "02",
@@ -164,7 +164,7 @@
         "registered_slot": 1000,
         "updated_slot": 2000
       },
-      "record_pda_base58": "BvimdnSJZ2kC5Pwi4z3K4fEGYg7Kdg8FDwUkVbrfWBht",
+      "record_pda_base58": "AtD2RkhmHyyHAMtccMFaGzy5uCghbAdjNWMwpc2FPvMu",
       "record_pda_bump": 254,
       "register_data_hex": "008dd71030d947f4c14cf6fc0118aef3d23ff91cd24ecb046e9d03335b6c802d14040100100011002000",
       "remove_data_hex": "02",
@@ -208,8 +208,8 @@
     }
   ],
   "key_bytes_rule": "public_key[i] = (start + 7*i) mod 256; these are byte patterns, not real keys",
-  "program_id_base58": "C1awdPQKeyRegistry1111111111111111111111111",
-  "program_id_hex": "02d20cf3a0b737b8f3cc84007ebc1186828144fd671432ccdd61d0cd0c000000",
+  "program_id_base58": "ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD",
+  "program_id_hex": "9267b8a0e4453ad555a8b48ab4d4f7c9a02d78522c2141d7729529f1f3c01732",
   "record_len": 120,
   "record_seed_utf8": "pq-key-registry",
   "status": "EXPERIMENTAL proposal; no program is deployed. Program id is a placeholder.",

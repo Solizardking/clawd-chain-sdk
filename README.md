@@ -20,7 +20,7 @@ and the Solana Privacy Rings indexer API.
 | Native token | CLAWD, 9 decimals |
 | RPC | https://rpc.clawdchain.trade |
 | Explorer | https://explorer.clawdchain.trade/explorer |
-| Faucet | https://faucet.clawdchain.trade (69 CLAWD per wallet per 12 h; PoW `GET /challenge`, `POST /airdrop`) |
+| Faucet | https://faucet.clawdchain.trade (6,942 CLAWD per wallet per 12 h, 13,884 CLAWD per IP per 12 h; 20-bit PoW `GET /challenge`, `POST /airdrop`) |
 | API / MCP | https://api.clawdchain.trade · https://mcp.clawdchain.trade/mcp |
 | Gossip entrypoint | `95.216.154.157:8000` |
 | Bootstrap validator | identity `G8n4ULCi7maxGKK6PR5QJ3MzTbhWwPRf4J4cAZkg2HHR`, vote `6J5BtS3wGG4jsEwDLoKW9AghcT4fty1PfqNMVcMaQVBA` |
@@ -34,7 +34,8 @@ from the public RPC on 2026-12-04).
 | crate | what it is | status |
 |---|---|---|
 | [`clawd-chain-cluster`](clawd-chain-cluster) | genesis, shred version, feature set, endpoints, validator keys, faucet constants, exact CLAWD ⇄ lamport formatting/parsing | stable data, no network |
-| [`clawd-pq-key-registry-interface`](clawd-pq-key-registry-interface) | PQ key registry wire format: scheme ids, SHA-256 Merkle commitment bound to the Ed25519 authority, inclusion proofs, `Register`/`Replace`/`Remove` instructions, 120-byte record, PDA, reference processor | **experimental proposal**, placeholder program id, not deployed |
+| [`clawd-pq-key-registry-interface`](clawd-pq-key-registry-interface) | PQ key registry wire format: scheme ids, SHA-256 Merkle commitment bound to the Ed25519 authority, inclusion proofs, `Register`/`Replace`/`Remove` instructions, 120-byte record, PDA, reference processor | **experimental**; program id `ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD` |
+| [`clawd-pq-key-registry-program`](clawd-pq-key-registry-program) | the registry as an ordinary upgradeable SBF program (no validator fork); stores commitments only, does **not** verify PQ signatures | **live on Clawd Chain**, experimental, unaudited; see `docs/POST-QUANTUM-PLAN.md` §5a |
 | [`clawd-pq-signatures`](clawd-pq-signatures) | `PqSigner` trait, `verify()`, HKDF-SHA512 key derivation from an existing Ed25519 seed; SLH-DSA (default), Falcon-512 (`falcon`), ML-DSA-44 (`ml-dsa`) | **experimental, unaudited** |
 | [`clawd-privacy-rings`](clawd-privacy-rings) | typed models + blocking client (`http` feature) for the Helius Solana Privacy Rings indexer (7 methods), configurable base URL | works against Helius mainnet; no Clawd Chain indexer exists yet |
 
@@ -53,6 +54,10 @@ cargo test -p clawd-chain-cluster -p clawd-pq-key-registry-interface
 cargo test -p clawd-pq-signatures --features all-schemes
 cargo test -p clawd-privacy-rings --features http
 python3 scripts/clawd/check_vectors.py
+
+# Registry program: SBF build + LiteSVM tests (LiteSVM needs Rust >= 1.97)
+cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
+cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
 
 # Optional live Privacy Rings test (3 reads = 30 Helius credits):
 HELIUS_API_KEY=... cargo test -p clawd-privacy-rings --features http --test live -- --ignored

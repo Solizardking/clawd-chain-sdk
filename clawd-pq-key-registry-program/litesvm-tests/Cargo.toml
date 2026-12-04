@@ -1,0 +1,29 @@
+# Standalone (not a workspace member): LiteSVM pulls Agave 4.x crates that
+# need a newer rustc (>= 1.97) than the SDK workspace's pinned 1.93.
+#
+#   cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
+#   cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
+[package]
+name = "clawd-pq-key-registry-program-litesvm-tests"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+
+[dev-dependencies]
+clawd-pq-key-registry-interface = { path = "../../clawd-pq-key-registry-interface" }
+clawd-pq-key-registry-program = { path = "..", features = ["no-entrypoint"] }
+solana-address = { path = "../../address" }
+solana-instruction = { path = "../../instruction", features = ["std"] }
+litesvm = "0.18.3"
+sv-account = { package = "solana-account", version = "4.3.0" }
+sv-address = { package = "solana-address", version = ">=2.7.0, <2.9" }
+sv-instruction = { package = "solana-instruction", version = "~3.5.0" }
+sv-instruction-error = { package = "solana-instruction-error", version = "2" }
+sv-keypair = { package = "solana-keypair", version = "3.1.2" }
+sv-signer = { package = "solana-signer", version = "3.0.1" }
+sv-transaction = { package = "solana-transaction", version = "4.1.5" }
+sv-transaction-error = { package = "solana-transaction-error", version = "3" }

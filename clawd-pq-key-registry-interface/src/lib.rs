@@ -6,9 +6,11 @@
 //! authorized by the current Ed25519 signature, with a refundable deposit,
 //! replaceable or removable at any time.
 //!
-//! **No program implementing this interface is deployed on Clawd Chain.**
-//! [`PROGRAM_ID`] is a placeholder. The formats here are a proposal that the
-//! Rust SDK, a future native program and the Lean client can share through
+//! The program implementing this interface is
+//! `clawd-pq-key-registry-program`, deployed on Clawd Chain at
+//! [`PROGRAM_ID`] as an ordinary upgradeable BPF program (no validator fork).
+//! It stores commitments only and does not verify PQ signatures on chain.
+//! The Rust SDK, the program and the Lean client share the formats through
 //! the byte-exact vectors in `vectors/pq-key-registry-v1.json`.
 //!
 //! All integers are little-endian. All hashes are SHA-256.
@@ -18,8 +20,8 @@
 //!   commitment, and inclusion proofs.
 //! * [`instruction`]: instruction data and account lists.
 //! * [`state`]: the fixed 120-byte registry record account.
-//! * [`processor`]: a pure reference model of the state transitions, used to
-//!   pin down semantics for a future on-chain implementation.
+//! * [`processor`]: a pure reference model of the state transitions that
+//!   the on-chain program is tested against.
 
 #![forbid(unsafe_code)]
 
@@ -41,10 +43,13 @@ pub use {
 
 use solana_address::Address;
 
-/// PLACEHOLDER program id. Valid base58, 32 bytes, chosen as a vanity string
-/// in the style of native program ids. Not deployed anywhere. A real
-/// deployment must replace this (and bump the vectors).
+/// Program id of the registry deployed on Clawd Chain (upgradeable BPF
+/// loader v3). The record PDA in the vectors is derived from this id.
 pub const PROGRAM_ID: Address =
+    Address::from_str_const("ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD");
+
+/// Program id used before deployment (vanity placeholder, never deployed).
+pub const PLACEHOLDER_PROGRAM_ID: Address =
     Address::from_str_const("C1awdPQKeyRegistry1111111111111111111111111");
 
 /// Seed prefix for the record PDA: `[RECORD_SEED, authority]`.

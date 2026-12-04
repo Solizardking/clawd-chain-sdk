@@ -1,7 +1,9 @@
 [workspace]
+exclude = ["clawd-pq-key-registry-program/litesvm-tests"]
 members = [
     "clawd-chain-cluster",
     "clawd-pq-key-registry-interface",
+    "clawd-pq-key-registry-program",
     "clawd-pq-signatures",
     "clawd-privacy-rings",
     "account",
