@@ -3,23 +3,28 @@
 
 use {
     clawd_pq_key_registry_interface::{
+        authority_commitment,
         commitment::{inclusion_proof, merkle_root},
         find_record_address,
         instruction::RegistryInstruction,
         leaf_hash,
         state::{required_deposit, RegistryRecord},
-        authority_commitment, verify_inclusion, InclusionProof, PqPublicKey, SchemeId, PROGRAM_ID,
-        RECORD_SEED,
+        verify_inclusion, InclusionProof, PqPublicKey, SchemeId, PROGRAM_ID, RECORD_SEED,
     },
     serde_json::{json, Value},
     solana_address::Address,
     solana_rent::Rent,
 };
 
-const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../vectors/pq-key-registry-v1.json");
+const PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../vectors/pq-key-registry-v1.json"
+);
 
 fn pattern(len: usize, start: u8) -> Vec<u8> {
-    (0..len).map(|i| start.wrapping_add((i * 7) as u8)).collect()
+    (0..len)
+        .map(|i| start.wrapping_add((i * 7) as u8))
+        .collect()
 }
 
 fn key(scheme: SchemeId, start: u8) -> PqPublicKey {
@@ -130,7 +135,8 @@ fn vectors_match_committed_file() {
     if std::env::var_os("CLAWD_REGEN_VECTORS").is_some() {
         std::fs::write(PATH, &built).unwrap();
     }
-    let committed = std::fs::read_to_string(PATH).expect("vectors file missing; run with CLAWD_REGEN_VECTORS=1");
+    let committed = std::fs::read_to_string(PATH)
+        .expect("vectors file missing; run with CLAWD_REGEN_VECTORS=1");
     assert_eq!(committed, built, "vectors drifted from the implementation");
 }
 
@@ -138,23 +144,45 @@ fn vectors_match_committed_file() {
 fn committed_file_decodes_and_verifies() {
     let v: Value = serde_json::from_str(&std::fs::read_to_string(PATH).unwrap()).unwrap();
     for c in v["cases"].as_array().unwrap() {
-        let authority: [u8; 32] = hex::decode(c["authority_hex"].as_str().unwrap()).unwrap().try_into().unwrap();
-        let commitment: [u8; 32] = hex::decode(c["commitment_hex"].as_str().unwrap()).unwrap().try_into().unwrap();
-        for (k, p) in c["keys"].as_array().unwrap().iter().zip(c["inclusion_proofs_hex"].as_array().unwrap()) {
+        let authority: [u8; 32] = hex::decode(c["authority_hex"].as_str().unwrap())
+            .unwrap()
+            .try_into()
+            .unwrap();
+        let commitment: [u8; 32] = hex::decode(c["commitment_hex"].as_str().unwrap())
+            .unwrap()
+            .try_into()
+            .unwrap();
+        for (k, p) in c["keys"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(c["inclusion_proofs_hex"].as_array().unwrap())
+        {
             let key = PqPublicKey {
                 scheme: SchemeId(k["scheme_id"].as_u64().unwrap() as u16),
                 key: hex::decode(k["public_key_hex"].as_str().unwrap()).unwrap(),
             };
-            let proof = InclusionProof::from_bytes(&hex::decode(p.as_str().unwrap()).unwrap()).unwrap();
+            let proof =
+                InclusionProof::from_bytes(&hex::decode(p.as_str().unwrap()).unwrap()).unwrap();
             assert!(verify_inclusion(&authority, &commitment, &key, &proof));
         }
-        let rec = RegistryRecord::unpack(&hex::decode(c["record"]["bytes_hex"].as_str().unwrap()).unwrap()).unwrap();
+        let rec = RegistryRecord::unpack(
+            &hex::decode(c["record"]["bytes_hex"].as_str().unwrap()).unwrap(),
+        )
+        .unwrap();
         assert_eq!(rec.commitment, commitment);
-        let ix = RegistryInstruction::unpack(&hex::decode(c["register_data_hex"].as_str().unwrap()).unwrap()).unwrap();
+        let ix = RegistryInstruction::unpack(
+            &hex::decode(c["register_data_hex"].as_str().unwrap()).unwrap(),
+        )
+        .unwrap();
         assert!(matches!(ix, RegistryInstruction::Register { .. }));
     }
     for bad in v["invalid_instruction_data_hex"].as_array().unwrap() {
         let data = hex::decode(bad["hex"].as_str().unwrap()).unwrap();
-        assert!(RegistryInstruction::unpack(&data).is_err(), "{}", bad["why"]);
+        assert!(
+            RegistryInstruction::unpack(&data).is_err(),
+            "{}",
+            bad["why"]
+        );
     }
 }

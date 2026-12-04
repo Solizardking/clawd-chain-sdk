@@ -27,7 +27,11 @@ fn live_tag_history_and_signature_lookup() {
         .get_encrypted_utxos_by_tags(&GetEncryptedUtxosByTagsParams {
             tags: vec![TAG.parse().unwrap()],
             filters: Some(HistoryFilters {
-                slot: Some(SlotFilter { gte: Some(467025476), lte: Some(467025494), ..Default::default() }),
+                slot: Some(SlotFilter {
+                    gte: Some(467025476),
+                    lte: Some(467025494),
+                    ..Default::default()
+                }),
             }),
             ..Default::default()
         })
@@ -39,7 +43,10 @@ fn live_tag_history_and_signature_lookup() {
             (
                 g.slot,
                 g.signature.to_string()[..8].to_string(),
-                g.outputs.iter().map(|o| o.output_slot.output_context.leaf_index).collect(),
+                g.outputs
+                    .iter()
+                    .map(|o| o.output_slot.output_context.leaf_index)
+                    .collect(),
             )
         })
         .collect();
@@ -50,7 +57,11 @@ fn live_tag_history_and_signature_lookup() {
     let leaves: Vec<u64> = page
         .data
         .iter()
-        .flat_map(|g| g.outputs.iter().map(|o| o.output_slot.output_context.leaf_index))
+        .flat_map(|g| {
+            g.outputs
+                .iter()
+                .map(|o| o.output_slot.output_context.leaf_index)
+        })
         .collect();
     assert_eq!(leaves, vec![3554, 3555, 3556]);
     for g in &page.data {
@@ -64,7 +75,9 @@ fn live_tag_history_and_signature_lookup() {
     // Read 2: the second transaction by signature.
     let sig = page.data[1].signature;
     let r = c
-        .get_shielded_transactions_by_signature(&GetShieldedTransactionsBySignatureParams { tx_signature: sig })
+        .get_shielded_transactions_by_signature(&GetShieldedTransactionsBySignatureParams {
+            tx_signature: sig,
+        })
         .unwrap();
     assert!(!r.transactions.is_empty());
     assert_eq!(r.transactions[0].transaction.tx_signature, sig);
@@ -72,9 +85,17 @@ fn live_tag_history_and_signature_lookup() {
     // Read 3: inclusion proof for one commitment (schema check; a stale-root
     // -32600 is reported, not failed).
     let leaf = page.data[1].outputs[0].output_slot.output_context.hash;
-    match c.get_merkle_proofs(&TreeLeavesParams { tree_account: TREE.parse().unwrap(), leaves: vec![leaf] }) {
+    match c.get_merkle_proofs(&TreeLeavesParams {
+        tree_account: TREE.parse().unwrap(),
+        leaves: vec![leaf],
+    }) {
         Ok(p) => {
-            println!("proof leafIndex {} path len {} rootSeq {}", p.proofs[0].leaf_index, p.proofs[0].path.len(), p.proofs[0].root_seq);
+            println!(
+                "proof leafIndex {} path len {} rootSeq {}",
+                p.proofs[0].leaf_index,
+                p.proofs[0].path.len(),
+                p.proofs[0].root_seq
+            );
             assert_eq!(p.proofs[0].leaf, leaf);
         }
         Err(e) => println!("getMerkleProofs returned: {e}"),

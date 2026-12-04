@@ -97,7 +97,10 @@ mod tests {
         assert_eq!(parse_clawd(".5"), Ok(500_000_000));
         assert_eq!(parse_clawd("0.000000001"), Ok(1));
         assert_eq!(parse_clawd("18446744073.709551615"), Ok(u64::MAX));
-        assert_eq!(parse_clawd("18446744073.709551616"), Err(UnitError::Overflow));
+        assert_eq!(
+            parse_clawd("18446744073.709551616"),
+            Err(UnitError::Overflow)
+        );
         assert_eq!(parse_clawd("1.0000000001"), Err(UnitError::TooManyDecimals));
         assert_eq!(parse_clawd("-1"), Err(UnitError::InvalidCharacter));
         assert_eq!(parse_clawd("1e9"), Err(UnitError::InvalidCharacter));
@@ -107,7 +110,16 @@ mod tests {
 
     #[test]
     fn round_trip() {
-        for l in [0u64, 1, 7, 10, 999_999_999, 1_000_000_000, 123_456_789_012, u64::MAX] {
+        for l in [
+            0u64,
+            1,
+            7,
+            10,
+            999_999_999,
+            1_000_000_000,
+            123_456_789_012,
+            u64::MAX,
+        ] {
             assert_eq!(parse_clawd(&format_clawd(l)), Ok(l));
         }
     }

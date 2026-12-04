@@ -5,8 +5,7 @@
 
 use {
     crate::{
-        find_record_address, instruction::RegistryInstruction, state::RegistryRecord,
-        RegistryError,
+        find_record_address, instruction::RegistryInstruction, state::RegistryRecord, RegistryError,
     },
     solana_address::Address,
 };
@@ -34,7 +33,10 @@ pub struct Context<'a> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Effect {
     /// Create the record, moving `deposit` lamports from authority to record.
-    Created { record: RegistryRecord, deposit: u64 },
+    Created {
+        record: RegistryRecord,
+        deposit: u64,
+    },
     /// Overwrite the record data; no lamports move.
     Updated { record: RegistryRecord },
     /// Close the record, refunding `refund` lamports to the authority.

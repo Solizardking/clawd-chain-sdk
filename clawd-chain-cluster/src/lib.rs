@@ -13,8 +13,8 @@ pub mod units;
 use {solana_address::Address, solana_hash::Hash, std::str::FromStr};
 
 pub use units::{
-    format_clawd, format_clawd_with_symbol, parse_clawd, UnitError, CLAWD_DECIMALS,
-    CLAWD_SYMBOL, LAMPORTS_PER_CLAWD,
+    format_clawd, format_clawd_with_symbol, parse_clawd, UnitError, CLAWD_DECIMALS, CLAWD_SYMBOL,
+    LAMPORTS_PER_CLAWD,
 };
 
 /// Human-readable cluster name.
@@ -118,8 +118,12 @@ mod tests {
     #[test]
     fn genesis_hash_decodes_to_32_bytes() {
         assert_eq!(genesis_hash().to_string(), GENESIS_HASH);
-        assert!(is_clawd_chain_genesis(" BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP\n"));
-        assert!(!is_clawd_chain_genesis("5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"));
+        assert!(is_clawd_chain_genesis(
+            " BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP\n"
+        ));
+        assert!(!is_clawd_chain_genesis(
+            "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"
+        ));
     }
 
     #[test]

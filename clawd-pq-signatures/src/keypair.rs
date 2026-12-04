@@ -1,5 +1,16 @@
 //! Keypairs and verification for each enabled scheme.
 
+// Partial feature sets leave some bindings and arms unused.
+#![cfg_attr(
+    not(all(feature = "falcon", feature = "slh-dsa", feature = "ml-dsa")),
+    allow(
+        unused_mut,
+        unused_variables,
+        unreachable_code,
+        clippy::vec_init_then_push
+    )
+)]
+
 use crate::{derive::derive_seed, PqError, PqSigner, SchemeId};
 
 /// Schemes compiled into this build.
@@ -33,6 +44,10 @@ enum Inner {
     SlhShake(Box<slh_dsa::SigningKey<slh_dsa::Shake128s>>),
     #[cfg(feature = "ml-dsa")]
     MlDsa44(Box<ml_dsa::SigningKey<ml_dsa::MlDsa44>>),
+    /// Uninhabited; keeps matches valid in a build with no scheme features.
+    #[cfg(not(any(feature = "falcon", feature = "slh-dsa", feature = "ml-dsa")))]
+    #[allow(dead_code)]
+    NoSchemes(core::convert::Infallible),
 }
 
 /// A PQ keypair derived from an Ed25519 seed. Secret material is zeroized
@@ -59,17 +74,25 @@ impl PqKeypair {
         let okm = derive_seed(ed25519_seed, scheme, index);
         let inner = match scheme {
             #[cfg(feature = "falcon")]
-            SchemeId::FN_DSA_512 => Inner::Falcon(falcon::Keys::from_seed(
-                okm.0[..32].try_into().unwrap(),
-            )),
+            SchemeId::FN_DSA_512 => {
+                Inner::Falcon(falcon::Keys::from_seed(okm.0[..32].try_into().unwrap()))
+            }
             #[cfg(feature = "slh-dsa")]
-            SchemeId::SLH_DSA_SHA2_128S => Inner::SlhSha2(Box::new(
-                slh_dsa::SigningKey::slh_keygen_internal(&okm.0[0..16], &okm.0[16..32], &okm.0[32..48]),
-            )),
+            SchemeId::SLH_DSA_SHA2_128S => {
+                Inner::SlhSha2(Box::new(slh_dsa::SigningKey::slh_keygen_internal(
+                    &okm.0[0..16],
+                    &okm.0[16..32],
+                    &okm.0[32..48],
+                )))
+            }
             #[cfg(feature = "slh-dsa")]
-            SchemeId::SLH_DSA_SHAKE_128S => Inner::SlhShake(Box::new(
-                slh_dsa::SigningKey::slh_keygen_internal(&okm.0[0..16], &okm.0[16..32], &okm.0[32..48]),
-            )),
+            SchemeId::SLH_DSA_SHAKE_128S => {
+                Inner::SlhShake(Box::new(slh_dsa::SigningKey::slh_keygen_internal(
+                    &okm.0[0..16],
+                    &okm.0[16..32],
+                    &okm.0[32..48],
+                )))
+            }
             #[cfg(feature = "ml-dsa")]
             SchemeId::ML_DSA_44 => {
                 let mut xi = [0u8; 32];
@@ -119,6 +142,8 @@ impl PqKeypair {
                 .sign_deterministic(message, &[])
                 .map(|s| s.encode().to_vec())
                 .map_err(|_| PqError::SigningFailed),
+            #[cfg(not(any(feature = "falcon", feature = "slh-dsa", feature = "ml-dsa")))]
+            Inner::NoSchemes(never) => match *never {},
         }
     }
 }
@@ -138,6 +163,8 @@ impl PqSigner for PqKeypair {
             Inner::SlhShake(sk) => AsRef::<slh_dsa::VerifyingKey<_>>::as_ref(sk.as_ref()).to_vec(),
             #[cfg(feature = "ml-dsa")]
             Inner::MlDsa44(sk) => sk.expanded_key().verifying_key().encode().to_vec(),
+            #[cfg(not(any(feature = "falcon", feature = "slh-dsa", feature = "ml-dsa")))]
+            Inner::NoSchemes(never) => match *never {},
         }
     }
 
@@ -162,6 +189,8 @@ impl PqSigner for PqKeypair {
                 .map_err(|_| PqError::SigningFailed),
             #[cfg(feature = "ml-dsa")]
             Inner::MlDsa44(_) => self.sign_deterministic(message),
+            #[cfg(not(any(feature = "falcon", feature = "slh-dsa", feature = "ml-dsa")))]
+            Inner::NoSchemes(never) => match *never {},
         }
     }
 }
@@ -179,7 +208,9 @@ pub fn verify(
         #[cfg(feature = "falcon")]
         SchemeId::FN_DSA_512 => falcon::verify(public_key, message, signature),
         #[cfg(feature = "slh-dsa")]
-        SchemeId::SLH_DSA_SHA2_128S => slh_verify::<slh_dsa::Sha2_128s>(public_key, message, signature),
+        SchemeId::SLH_DSA_SHA2_128S => {
+            slh_verify::<slh_dsa::Sha2_128s>(public_key, message, signature)
+        }
         #[cfg(feature = "slh-dsa")]
         SchemeId::SLH_DSA_SHAKE_128S => {
             slh_verify::<slh_dsa::Shake128s>(public_key, message, signature)
@@ -221,7 +252,7 @@ mod falcon {
     use {
         crate::PqError,
         fn_dsa::{
-            signature_size, sign_key_size, vrfy_key_size, CryptoRng, KeyPairGenerator,
+            sign_key_size, signature_size, vrfy_key_size, CryptoRng, KeyPairGenerator,
             KeyPairGenerator512, RngCore, RngError, SigningKey, SigningKeyStandard, VerifyingKey,
             VerifyingKeyStandard, DOMAIN_NONE, FN_DSA_LOGN_512, HASH_ID_RAW,
         },
@@ -296,7 +327,11 @@ mod falcon {
         }
     }
 
-    pub(super) fn verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<(), PqError> {
+    pub(super) fn verify(
+        public_key: &[u8],
+        message: &[u8],
+        signature: &[u8],
+    ) -> Result<(), PqError> {
         if public_key.len() != vrfy_key_size(FN_DSA_LOGN_512) {
             return Err(PqError::BadPublicKey);
         }

@@ -9,7 +9,8 @@ use {
 /// the params.
 pub fn request_body<M: Method>(id: &str, params: &M::Params) -> Result<Value, SprError> {
     M::validate(params)?;
-    let params = serde_json::to_value(params).map_err(|e| SprError::InvalidParams(e.to_string()))?;
+    let params =
+        serde_json::to_value(params).map_err(|e| SprError::InvalidParams(e.to_string()))?;
     Ok(json!({
         "jsonrpc": "2.0",
         "id": id,

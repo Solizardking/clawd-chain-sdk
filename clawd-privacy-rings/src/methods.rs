@@ -30,12 +30,42 @@ macro_rules! method {
     };
 }
 
-method!(GetEncryptedUtxosByTags, "getEncryptedUtxosByTags", GetEncryptedUtxosByTagsParams, Page<EncryptedUtxoGroup>);
-method!(GetShieldedTransactionsByTags, "getShieldedTransactionsByTags", GetShieldedTransactionsByTagsParams, Page<ShieldedTransactionGroup>);
-method!(GetShieldedTransactionsByNullifiers, "getShieldedTransactionsByNullifiers", GetShieldedTransactionsByNullifiersParams, Page<ShieldedTransactionGroup>);
-method!(GetMerkleProofs, "getMerkleProofs", TreeLeavesParams, Proofs<MerkleProof>);
-method!(GetNonInclusionProofs, "getNonInclusionProofs", TreeLeavesParams, Proofs<NonInclusionProof>);
-method!(GetUserRecords, "getUserRecords", GetUserRecordsParams, UserRecords);
+method!(
+    GetEncryptedUtxosByTags,
+    "getEncryptedUtxosByTags",
+    GetEncryptedUtxosByTagsParams,
+    Page<EncryptedUtxoGroup>
+);
+method!(
+    GetShieldedTransactionsByTags,
+    "getShieldedTransactionsByTags",
+    GetShieldedTransactionsByTagsParams,
+    Page<ShieldedTransactionGroup>
+);
+method!(
+    GetShieldedTransactionsByNullifiers,
+    "getShieldedTransactionsByNullifiers",
+    GetShieldedTransactionsByNullifiersParams,
+    Page<ShieldedTransactionGroup>
+);
+method!(
+    GetMerkleProofs,
+    "getMerkleProofs",
+    TreeLeavesParams,
+    Proofs<MerkleProof>
+);
+method!(
+    GetNonInclusionProofs,
+    "getNonInclusionProofs",
+    TreeLeavesParams,
+    Proofs<NonInclusionProof>
+);
+method!(
+    GetUserRecords,
+    "getUserRecords",
+    GetUserRecordsParams,
+    UserRecords
+);
 
 /// `getShieldedTransactionsBySignature`
 pub struct GetShieldedTransactionsBySignature;

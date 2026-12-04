@@ -360,7 +360,10 @@ mod tests {
             scheme: SchemeId::AX_RESERVED,
             key: vec![0; 32],
         }];
-        assert_eq!(merkle_root(&reserved), Err(RegistryError::UnknownScheme(0x40)));
+        assert_eq!(
+            merkle_root(&reserved),
+            Err(RegistryError::UnknownScheme(0x40))
+        );
         let short = vec![PqPublicKey {
             scheme: SchemeId::FN_DSA_512,
             key: vec![0; 10],

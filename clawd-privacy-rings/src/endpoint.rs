@@ -101,7 +101,10 @@ mod tests {
         );
         assert!(!format!("{e:?}").contains("SECRET"));
         assert!(!e.redacted_url_for("getUserRecords").contains("SECRET"));
-        assert_eq!(Endpoint::local().url_for("getMerkleProofs"), "http://127.0.0.1:8784/getMerkleProofs");
+        assert_eq!(
+            Endpoint::local().url_for("getMerkleProofs"),
+            "http://127.0.0.1:8784/getMerkleProofs"
+        );
         assert_eq!(
             Endpoint::custom("https://privacy.example/v1/spr/").url_for("getUserRecords"),
             "https://privacy.example/v1/spr/getUserRecords"

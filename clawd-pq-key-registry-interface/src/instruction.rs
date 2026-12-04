@@ -16,7 +16,9 @@
 //! see which families a commitment covers without seeing the keys.
 
 use {
-    crate::{commitment::validate_scheme_list, find_record_address, RegistryError, SchemeId, PROGRAM_ID},
+    crate::{
+        commitment::validate_scheme_list, find_record_address, RegistryError, SchemeId, PROGRAM_ID,
+    },
     solana_address::Address,
     solana_instruction::{AccountMeta, Instruction},
 };
@@ -164,7 +166,10 @@ pub fn remove(authority: &Address) -> Instruction {
     Instruction::new_with_bytes(
         PROGRAM_ID,
         &[RegistryInstruction::TAG_REMOVE],
-        vec![AccountMeta::new(*authority, true), AccountMeta::new(record, false)],
+        vec![
+            AccountMeta::new(*authority, true),
+            AccountMeta::new(record, false),
+        ],
     )
 }
 
@@ -182,7 +187,10 @@ mod tests {
         assert_eq!(data.len(), 1 + 32 + 1 + 4);
         assert_eq!(&data[33..], &[2, 0x01, 0x00, 0x10, 0x00]);
         assert_eq!(RegistryInstruction::unpack(&data).unwrap(), ix);
-        assert_eq!(RegistryInstruction::unpack(&[2]).unwrap(), RegistryInstruction::Remove);
+        assert_eq!(
+            RegistryInstruction::unpack(&[2]).unwrap(),
+            RegistryInstruction::Remove
+        );
         assert!(RegistryInstruction::unpack(&[2, 0]).is_err());
         assert!(RegistryInstruction::unpack(&[3]).is_err());
         let mut trailing = data.clone();

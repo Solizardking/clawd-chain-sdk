@@ -7,7 +7,10 @@ use {
     sha2::{Digest, Sha256},
 };
 
-const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../vectors/pq-signatures-v1.json");
+const PATH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../vectors/pq-signatures-v1.json"
+);
 const SEED: [u8; 32] = [0x22; 32];
 const MESSAGE: &[u8] = b"clawd-chain pq vector v1";
 const ALL: [SchemeId; 4] = [
@@ -55,7 +58,10 @@ fn vectors_match_committed_file() {
         let scheme = SchemeId(e["scheme_id"].as_u64().unwrap() as u16);
         let pk = hex::decode(e["public_key_hex"].as_str().unwrap()).unwrap();
         let sig = hex::decode(e["signature_hex"].as_str().unwrap()).unwrap();
-        assert_eq!(e["derived_seed_hex"], hex::encode(derive_seed(&SEED, scheme, 0).0));
+        assert_eq!(
+            e["derived_seed_hex"],
+            hex::encode(derive_seed(&SEED, scheme, 0).0)
+        );
         if !clawd_pq_signatures::enabled_schemes().contains(&scheme) {
             continue;
         }

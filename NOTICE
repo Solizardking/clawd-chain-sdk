@@ -1,0 +1,21 @@
+clawd-chain-sdk
+Copyright 2026 Clawd Chain developers
+
+This product is a fork of the Solana SDK (https://github.com/anza-xyz/solana-sdk),
+taken at commit 916c242f ("Publish solana-vote-interface v9.0.0").
+Copyright Anza Technology, Inc. and Solana contributors, licensed under the
+Apache License, Version 2.0. All upstream crates are kept unmodified; see
+LICENSE for the license text and docs/UPSTREAM-README.md for the upstream README.
+
+The Clawd Chain crates (clawd-chain-cluster, clawd-pq-key-registry-interface,
+clawd-pq-signatures, clawd-privacy-rings) are new work, also under Apache-2.0.
+
+Third-party crates used by the Clawd Chain crates include RustCrypto's slh-dsa,
+ml-dsa, sha2, sha3 and hkdf, and Thomas Pornin's fn-dsa, each under its own
+license (see their crates.io pages).
+
+The post-quantum design follows Anza's public plan, "Solana's Post-Quantum
+Path In the AI Era" (Sam Kim, Anza, 2026-12-03). The privacy-rings client
+follows the Helius Solana Privacy Rings API reference (OpenAPI 0.51.2); test
+fixtures under clawd-privacy-rings/tests/fixtures are copied from that
+reference's published examples.

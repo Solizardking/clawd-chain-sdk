@@ -58,7 +58,11 @@ macro_rules! b58_fixed {
     };
 }
 
-b58_fixed!(Hash32, 32, "value (public key, hash, commitment, view tag, nullifier)");
+b58_fixed!(
+    Hash32,
+    32,
+    "value (public key, hash, commitment, view tag, nullifier)"
+);
 b58_fixed!(Sig64, 64, "transaction signature");
 
 /// Base64 (standard alphabet, padded) byte string.
@@ -106,13 +110,20 @@ mod tests {
 
     #[test]
     fn round_trips() {
-        let tag: Hash32 = "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M".parse().unwrap();
-        assert_eq!(tag.to_string(), "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M");
+        let tag: Hash32 = "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M"
+            .parse()
+            .unwrap();
+        assert_eq!(
+            tag.to_string(),
+            "5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M"
+        );
         let sig: Sig64 = "5QVkeFTWxaAiwo1MBrDVvsLuLHoAfsvzXWz9pYDTUyFUkWipfVQ73XaUT74qfLau3HLyxsaoMRKWZGSmF6pdsfJf"
             .parse()
             .unwrap();
         assert_eq!(sig.0.len(), 64);
-        assert!("5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M".parse::<Sig64>().is_err());
+        assert!("5Vt1Mnq2b9ynV1EMXS564i5ZDuNudxm8ZG7yCXfH55M"
+            .parse::<Sig64>()
+            .is_err());
         assert!("0OIl".parse::<Hash32>().is_err());
         let b: Base64Bytes = "w1HG4IspgkY2JxMc4I94JA==".parse().unwrap();
         assert_eq!(b.0.len(), 16);

@@ -144,7 +144,10 @@ mod tests {
     #[test]
     fn families_and_lengths() {
         assert_eq!(SchemeId::FN_DSA_512.family(), Some(Family::LatticeNtru));
-        assert_eq!(SchemeId::SLH_DSA_SHA2_128S.family(), Some(Family::HashStateless));
+        assert_eq!(
+            SchemeId::SLH_DSA_SHA2_128S.family(),
+            Some(Family::HashStateless)
+        );
         assert_eq!(SchemeId::ML_DSA_44.family(), Some(Family::LatticeModule));
         assert_eq!(SchemeId::XMSS_RESERVED.family(), Some(Family::HashStateful));
         assert_eq!(SchemeId(0x1234).family(), None);
