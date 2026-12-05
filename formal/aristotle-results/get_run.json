@@ -1,0 +1,75 @@
+{
+  "project": {
+    "project_id": "d205b09c-7f89-4985-bea6-4e8cf64fa0ee",
+    "name": "clawd-pq-key-registry",
+    "url": "https://aristotle.harmonic.fun/projects/d205b09c-7f89-4985-bea6-4e8cf64fa0ee"
+  },
+  "run_id": "53cc44c7-7633-49e4-a51f-e3577516e476",
+  "status": "COMPLETE_WITH_ERRORS",
+  "status_label": "Review Suggested",
+  "finished": true,
+  "pause": null,
+  "started_at": "2026-12-05T00:32:45.370032Z",
+  "last_updated_at": "2026-12-05T06:01:09.235158Z",
+  "summary": "I could not verify P1–P12 for the requested `target_os = \"solana\"` build, because I was unable to process the input Rust for that target. An error occurred during the processing of the input Rust files, the team at Harmonic has been notified.\n\nWhat I could do was check the same source code built for the x86-64 Linux host (release profile). Every property P1–P12 has a complete machine-checked proof for that build. Neither crate contains any target-specific code; the only code that differs between the builds is inside the Solana SDK crates (the system calls behind `invoke_signed`, sysvar `get`, `sol_log` and `find_program_address`), whose behaviour is assumed in both builds anyway. Even so, none of this is a proof about the Solana build, so all 12 Properties rows stay **in progress**. No property was refuted.\n\n**Per-property verdicts** (each: not verified for Solana; proved for the host build under the assumptions below). P2, P5, P6 (the `Custom(13)` half) and P9 are checked as you intended them: every earlier check in `process` is assumed to pass. Read literally, an earlier check can return a different error first.\n- **P1:** a non-signing account 0 makes `process` return `Err` and change no account; after a successful `unpack` with at least two accounts the error is `Custom(10)`.\n- **P2:** a wrong record address gives `Custom(12)` and changes nothing.\n- **P3:** on success, keys and flags never change, only account 1's data and owner change, and only accounts 0 and 1 change lamports.\n- **P4:** on success, account 1 is owned by `program_id`, holds exactly the 120 encoded bytes of the new record, and has at least `minimum_balance(120)` lamports (uses SPEC assumption 3).\n- **P5:** gives `Custom(8)` and changes nothing; the code's test (`owner != system_program` or data not empty) is broader than SPEC's wording.\n- **P6:** a successful `Register` means account 0 held enough lamports for the deposit; insufficient funds give `Custom(13)` and change nothing.\n- **P7:** I added a proof across transactions. Start from a chain state where every program-owned record meets the invariant (for example, no account owned by `program_id`), and allow any sequence of successful calls, a slot that never decreases, and changes by others limited by A4. Then the stored `updated_slot` is never above the slot of the next `Replace`, so it never decreases.\n- **P8:** the same sequence argument shows that at a successful `Remove` the record's balance is at least its stored `deposit_lamports`, so the refund covers the deposit.\n- **P9:** gives `Custom(9)`, `Custom(7)` or `Custom(11)` as specified, and changes nothing.\n- **P10/P11:** proved about the record and instruction `pack`/`unpack` code; these rest on the Rust standard-library functions behaving as documented, which were not themselves verified.\n- **P12:** for every call that returns, `process` and `process_instruction` have no undefined behaviour and no panic. Termination is not covered.\n\n**Boundary.** Covered: `process`, `process_instruction`, `load` and their helpers, plus the parts of `clawd-pq-key-registry-interface` the program calls (record and instruction `pack`/`unpack`, `validate_scheme_list`, the `SchemeId` helpers, `RegistryError`'s `Display`). Not covered: the system program, the Merkle/inclusion code in `commitment.rs`, compute units, the deployed binary, the Solana SDK and standard-library function bodies, and post-quantum signature checking (the program only stores commitments).\n\n**Assumptions.** Your A1–A4. The Solana SDK functions the program calls behave as documented (`invoke_signed`, `Rent::get`, `Clock::get`, `find_program_address`, `msg!`/`sol_log`, `AccountInfo::resize`/`assign`). Rust standard-library functions (slices, iterators, `Vec`, formatting) behave as documented. `accounts` is as the Solana runtime delivers it: duplicate entries share one account, and the runtime's `owner` reference may be written by `AccountInfo::assign`. For P7/P8, a change by others under A4 means an account owned by `program_id` afterwards was either owned by it before, with the same data and no fewer lamports, or now holds only zero bytes. Every Rust object is smaller than \\(2^{56}\\) bytes.\n\nThe proofs give each property only as a prose description, not as a published Lean specification. For P10/P11 nothing technical prevents a published specification; it simply hasn't been written yet. Nothing was published in this run, since there are no public specification files and no edited sources.",
+  "failure": {
+    "reason": "review_suggested",
+    "message": "Aristotle finished, but the results might not match what was asked; a follow-up with more information can continue the work."
+  },
+  "budget_failure_reason": null,
+  "credits_used": 13190234,
+  "credits_used_display": "1,319 Credits",
+  "credits_used_status": "available",
+  "properties": {
+    "total": 12,
+    "proved": 0,
+    "refuted": 0,
+    "in_progress": 0,
+    "unresolved": 12,
+    "definition": 0,
+    "carried_over": 0,
+    "reopened": 0
+  },
+  "open_questions": [],
+  "unanswered_questions": [],
+  "answered_questions": [
+    {
+      "question_id": "ac5338e6-de3a-5c1a-bd39-95e1d74b081f",
+      "question": "Several properties in SPEC.md, read literally, ignore checks that `process` performs earlier. Example: for P2, if account 0 is not a signer, `process` returns `Custom(10)` (`MissingAuthoritySignature`) before it reaches the PDA check, so it never returns `Custom(12)`. P5 and P9 have the same issue: the signer, PDA, record-writable, system-program-id and account-count checks all run first. How should I report these? While waiting, I'll proceed with the default: give the verdict on the literal statement (refuted, with a concrete counterexample, when an earlier check makes it false), and separately prove the version that assumes the earlier checks pass.",
+      "answer": "Default: literal verdict plus a proof of the version that assumes the earlier checks pass",
+      "answered_at": "2026-12-05T00:37:21.744136Z"
+    }
+  ],
+  "answered_count": 1,
+  "recent_events": [
+    {
+      "kind": "property_modified",
+      "text": "`processor::process.replace_preserves`\n\nP7 (Replace preserves): if `Replace { commitment, schemes }` returns `Ok(())`, account 1 was owned by `program_id` and held a record whose `authority` is account 0's key; afterwards account 1's data is the 120-byte encoding of, and decodes back to, that rec...",
+      "at": "2026-12-05T05:58:59.131954Z"
+    },
+    {
+      "kind": "property_modified",
+      "text": "`processor::process.remove_refunds`\n\nP8 (Remove deletes and refunds): assuming no signing account in `accounts` is a record PDA of `program_id` (SPEC.md assumption 3), if `Remove` returns `Ok(())`, account 1 held a record whose `authority` is account 0's key, account 1 ends with 0 lamports, 0 dat...",
+      "at": "2026-12-05T05:58:59.196381Z"
+    },
+    {
+      "kind": "agent_running",
+      "text": "",
+      "at": "2026-12-05T05:59:08.107849Z"
+    },
+    {
+      "kind": "agent_running",
+      "text": "",
+      "at": "2026-12-05T05:59:10.956443Z"
+    },
+    {
+      "kind": "agent_reviewing",
+      "text": "Checked for completion",
+      "at": "2026-12-05T06:00:03.385304Z"
+    }
+  ],
+  "started_from_mcp": true,
+  "ci_suggestion": null,
+  "since_cursor": "c72be79fbc22d94478bf47f139e23867",
+  "note": null
+}

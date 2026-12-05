@@ -1,0 +1,23 @@
+# Summary of changes for run 53cc44c7-7633-49e4-a51f-e3577516e476
+I could not verify P1–P12 for the requested `target_os = "solana"` build, because I was unable to process the input Rust for that target. An error occurred during the processing of the input Rust files, the team at Harmonic has been notified.
+
+What I could do was check the same source code built for the x86-64 Linux host (release profile). Every property P1–P12 has a complete machine-checked proof for that build. Neither crate contains any target-specific code; the only code that differs between the builds is inside the Solana SDK crates (the system calls behind `invoke_signed`, sysvar `get`, `sol_log` and `find_program_address`), whose behaviour is assumed in both builds anyway. Even so, none of this is a proof about the Solana build, so all 12 Properties rows stay **in progress**. No property was refuted.
+
+**Per-property verdicts** (each: not verified for Solana; proved for the host build under the assumptions below). P2, P5, P6 (the `Custom(13)` half) and P9 are checked as you intended them: every earlier check in `process` is assumed to pass. Read literally, an earlier check can return a different error first.
+- **P1:** a non-signing account 0 makes `process` return `Err` and change no account; after a successful `unpack` with at least two accounts the error is `Custom(10)`.
+- **P2:** a wrong record address gives `Custom(12)` and changes nothing.
+- **P3:** on success, keys and flags never change, only account 1's data and owner change, and only accounts 0 and 1 change lamports.
+- **P4:** on success, account 1 is owned by `program_id`, holds exactly the 120 encoded bytes of the new record, and has at least `minimum_balance(120)` lamports (uses SPEC assumption 3).
+- **P5:** gives `Custom(8)` and changes nothing; the code's test (`owner != system_program` or data not empty) is broader than SPEC's wording.
+- **P6:** a successful `Register` means account 0 held enough lamports for the deposit; insufficient funds give `Custom(13)` and change nothing.
+- **P7:** I added a proof across transactions. Start from a chain state where every program-owned record meets the invariant (for example, no account owned by `program_id`), and allow any sequence of successful calls, a slot that never decreases, and changes by others limited by A4. Then the stored `updated_slot` is never above the slot of the next `Replace`, so it never decreases.
+- **P8:** the same sequence argument shows that at a successful `Remove` the record's balance is at least its stored `deposit_lamports`, so the refund covers the deposit.
+- **P9:** gives `Custom(9)`, `Custom(7)` or `Custom(11)` as specified, and changes nothing.
+- **P10/P11:** proved about the record and instruction `pack`/`unpack` code; these rest on the Rust standard-library functions behaving as documented, which were not themselves verified.
+- **P12:** for every call that returns, `process` and `process_instruction` have no undefined behaviour and no panic. Termination is not covered.
+
+**Boundary.** Covered: `process`, `process_instruction`, `load` and their helpers, plus the parts of `clawd-pq-key-registry-interface` the program calls (record and instruction `pack`/`unpack`, `validate_scheme_list`, the `SchemeId` helpers, `RegistryError`'s `Display`). Not covered: the system program, the Merkle/inclusion code in `commitment.rs`, compute units, the deployed binary, the Solana SDK and standard-library function bodies, and post-quantum signature checking (the program only stores commitments).
+
+**Assumptions.** Your A1–A4. The Solana SDK functions the program calls behave as documented (`invoke_signed`, `Rent::get`, `Clock::get`, `find_program_address`, `msg!`/`sol_log`, `AccountInfo::resize`/`assign`). Rust standard-library functions (slices, iterators, `Vec`, formatting) behave as documented. `accounts` is as the Solana runtime delivers it: duplicate entries share one account, and the runtime's `owner` reference may be written by `AccountInfo::assign`. For P7/P8, a change by others under A4 means an account owned by `program_id` afterwards was either owned by it before, with the same data and no fewer lamports, or now holds only zero bytes. Every Rust object is smaller than \(2^{56}\) bytes.
+
+The proofs give each property only as a prose description, not as a published Lean specification. For P10/P11 nothing technical prevents a published specification; it simply hasn't been written yet. Nothing was published in this run, since there are no public specification files and no edited sources.

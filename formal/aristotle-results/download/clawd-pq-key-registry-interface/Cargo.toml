@@ -1,0 +1,18 @@
+[package]
+name = "clawd-pq-key-registry-interface"
+version = "0.1.0"
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[dependencies]
+sha2 = { workspace = true }
+solana-address = { workspace = true, features = ["curve25519", "decode", "std"] }
+solana-instruction = { workspace = true, features = ["std"] }
+solana-rent = { workspace = true }
+solana-sdk-ids = { workspace = true }
+thiserror = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true
