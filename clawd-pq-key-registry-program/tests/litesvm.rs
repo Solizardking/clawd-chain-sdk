@@ -137,6 +137,7 @@ fn lifecycle_matches_reference_model() {
         record_address: i(&pda),
         record: None,
         required_deposit: deposit,
+        record_lamports: 0,
         authority_lamports: u64::MAX,
         slot: 100,
     };

@@ -6,9 +6,11 @@ for cluster constants, a post-quantum key registry, post-quantum signatures,
 and the Solana Privacy Rings indexer API.
 
 > **Status: experimental.** The post-quantum crates are unaudited and nothing
-> on the live chain verifies PQ signatures or runs a PQ key registry yet. See
-> [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md). Don't protect funds
-> with these keys.
+> on the live chain verifies PQ signatures yet. A PQ key registry program
+> **is** live on Clawd Chain (see
+> [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md) §5a); it stores
+> commitments only and does not verify PQ signatures. There is **no**
+> deployment of it on Solana. Don't protect funds with these keys.
 
 ## Clawd Chain at a glance
 
@@ -86,7 +88,8 @@ let kp = PqKeypair::derive(&ed25519_seed, SchemeId::SLH_DSA_SHA2_128S, 0)?;
 let sig = kp.sign(b"hello")?;
 verify(kp.scheme(), &kp.public_key(), b"hello", &sig)?;
 
-// Commit to it (would be sent to a registry program once one exists).
+// Commit to it and build the Register instruction for the registry
+// program (live on Clawd Chain; see docs/POST-QUANTUM-PLAN.md §5a).
 let commitment = authority_commitment(&authority.to_bytes(), &[kp.registry_key()])?;
 let ix = instruction::register(&authority, commitment, vec![kp.scheme()])?;
 ```
@@ -94,6 +97,7 @@ let ix = instruction::register(&authority, commitment, vec![kp.scheme()])?;
 ## Docs
 
 - [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md): Anza's phases mapped to Clawd Chain
+- [docs/PQ-KEY-REGISTRY-INTEGRATION.md](docs/PQ-KEY-REGISTRY-INTEGRATION.md): integrating the PQ key registry — accounts, instructions, PDA, commitment, end-to-end wallet/verifier flow, deployment status
 - [docs/PRIVACY-RINGS.md](docs/PRIVACY-RINGS.md): using Privacy Rings now, and what native support would take
 - [vectors/README.md](vectors/README.md): vector formats for the Lean client
 - [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md): the upstream Solana SDK README

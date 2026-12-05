@@ -4,7 +4,9 @@
 //!
 //! **Do not use these keys to protect funds.** Nothing on Clawd Chain
 //! verifies these signatures today: there is no PQ signature verification in
-//! the runtime, no PQ key registry program, and no feature gate. This crate
+//! the runtime and no feature gate. A PQ key registry program *is* deployed
+//! on Clawd Chain (`clawd-pq-key-registry-program`), but it stores
+//! commitments only and does not verify PQ signatures. This crate
 //! exists so wallets, test harnesses and the Lean client can agree on key
 //! derivation, encodings and byte-exact vectors ahead of that work. The
 //! underlying crates are maintained RustCrypto / Thomas Pornin

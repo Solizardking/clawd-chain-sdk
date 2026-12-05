@@ -17,4 +17,5 @@ cargo test -p clawd-pq-key-registry-program   # LiteSVM, part of cargo test --wo
 ```
 
 Deployment details, limits, upgrade and rollback: `../docs/POST-QUANTUM-PLAN.md` §5a.
+Integrating from a wallet, dapp or verifier: [`../docs/PQ-KEY-REGISTRY-INTEGRATION.md`](../docs/PQ-KEY-REGISTRY-INTEGRATION.md).
 Properties for formal verification: [`SPEC.md`](SPEC.md); Lean 4 model: `../formal/`.
