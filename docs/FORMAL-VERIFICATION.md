@@ -74,8 +74,9 @@ Status as of this commit (✅ proved in Lean, ⏳ `sorry`, left for the prover).
 | `Theorems.replace_updated_slot_monotone` | with a monotonic clock, `updated_slot` only increases | ✅ |
 | `Theorems.remove_deletes` | Remove deletes the record | ✅ |
 | `Theorems.remove_requires_record` | Remove needs an existing record naming the signer | ✅ |
-| `Theorems.remove_refunds_balance` | Remove moves the PDA's whole balance to the authority, PDA ends at 0 | ✅ |
-| `Theorems.remove_refunds_exactly_deposit` | refund = deposit exactly, **if** the PDA balance equals the deposit | ✅ |
+| `Theorems.remove_transfers_entire_balance` | **Remove refund property:** Remove transfers the record account's entire balance to the owner, which is ≥ the stored deposit (record account ends at 0; uses the `DepositBacked` invariant) | ✅ (given `DepositBacked`, whose preservation is ⏳) |
+| `Theorems.remove_refunds_balance` | balance part: owner gains the record account's whole balance, record account ends at 0 | ✅ |
+| `Theorems.remove_refunds_exactly_deposit` | corollary: refund = stored deposit exactly when the balance equals the deposit | ✅ |
 | `Theorems.step_conserves_lamports` | lamports conserved between signer and PDA | ✅ |
 | `Theorems.step_preserves_records_bound` | invariant: every record names its owner | ✅ |
 | `Theorems.step_preserves_deposit_backed` | invariant: every record's PDA holds ≥ its deposit (PDA injective, PDAs never sign) | ⏳ |
@@ -88,12 +89,12 @@ Status as of this commit (✅ proved in Lean, ⏳ `sorry`, left for the prover).
 | `Serialization.decode_wf` | decoded records are well formed | ⏳ |
 | `Serialization.unpack_pack` | instruction round trip | ⏳ |
 
-**Refund wording.** The program refunds the record account's *whole*
-balance (`processor.rs:159`), not the stored `deposit_lamports`. They are equal
-unless someone transferred extra lamports to the PDA (anyone can) or pre-funded
-it with more than the deposit. So "Remove refunds exactly the deposit" is stated
-with that hypothesis; the unconditional property is "Remove refunds the whole
-PDA balance, which is ≥ the deposit".
+**Refund property.** Remove transfers the record account's entire balance to
+the owner, which is ≥ the stored deposit (`processor.rs:159`). The balance can
+exceed `deposit_lamports` because anyone can send lamports to the record
+account (or pre-fund it before Register); closing with the full balance is the
+standard, intended behaviour. The exact-deposit statement is kept as a
+corollary under the hypothesis balance = deposit.
 
 **Assumptions carried by the theorems:** PDA derivation is abstract
 (`Env.derive`, with `derive a ≠ a` where needed: PDAs are off-curve, so never a

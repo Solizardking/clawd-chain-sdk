@@ -45,4 +45,4 @@ The prompt, as it would be sent:
   (see docs/FORMAL-VERIFICATION.md for the mapping); use it only as a guide to
   intent. The program stores commitments only and does not verify post-quantum
   signatures; do not attempt to prove that it does.
-Dry run: would upload 27 files (34.7 KB).
+Dry run: would upload 27 files (35.2 KB).

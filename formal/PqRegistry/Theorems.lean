@@ -231,8 +231,9 @@ theorem remove_requires_record (h : step env s c .remove = .ok s') :
   obtain ⟨r, hr, ha, -⟩ := stepRemove_ok (step_ok_dispatch h)
   exact ⟨r, hr, ha⟩
 
-/-- `Remove` moves the PDA's whole balance to the authority and leaves the PDA
-empty. -/
+/-- `Remove` transfers the record account's entire balance to the owner and
+leaves the record account at 0 (balance part of the Remove refund property;
+see `remove_transfers_entire_balance` for the full statement). -/
 theorem remove_refunds_balance (h : step env s c .remove = .ok s')
     (hOff : env.derive c.authority ≠ c.authority) :
     s'.lamports c.authority = s.lamports c.authority + s.lamports c.recordAddr ∧
@@ -242,10 +243,11 @@ theorem remove_refunds_balance (h : step env s c .remove = .ok s')
   have hne : c.recordAddr ≠ c.authority := by rw [hpda]; exact hOff
   simp [hne]
 
-/-- If nobody sent extra lamports to the record PDA (its balance equals the
-recorded deposit), `Remove` refunds exactly the deposit. Without that
-hypothesis the refund is the whole PDA balance (`remove_refunds_balance`),
-which can exceed the deposit: anyone can transfer lamports to any address. -/
+/-- Corollary of `remove_refunds_balance`: if the record account's balance
+equals the stored deposit (nobody sent it extra lamports), `Remove` refunds
+exactly the deposit. In general the refund is the entire balance, which is
+≥ the deposit (`remove_transfers_entire_balance`); this full-balance close is
+intended behaviour. -/
 theorem remove_refunds_exactly_deposit (h : step env s c .remove = .ok s')
     (hOff : env.derive c.authority ≠ c.authority) {r : Record}
     (_hr : s.records c.authority = some r) (hbal : s.lamports c.recordAddr = r.deposit) :
@@ -306,6 +308,23 @@ Assumptions: PDA derivation is injective, and no PDA is a signer
 (PDAs are off the Ed25519 curve). Only this program can debit its accounts. -/
 def DepositBacked (env : Env) (s : State) : Prop :=
   ∀ o r, s.records o = some r → s.lamports (env.derive o) ≥ r.deposit
+
+/-- **Remove refund property.** `Remove` transfers the record account's
+entire balance to the owner (the record account ends at 0), and that balance
+is ≥ the stored deposit, given the `DepositBacked` invariant
+(`step_preserves_deposit_backed`). -/
+theorem remove_transfers_entire_balance (h : step env s c .remove = .ok s')
+    (hOff : env.derive c.authority ≠ c.authority) (hinv : DepositBacked env s) :
+    ∃ r, s.records c.authority = some r ∧
+      s'.lamports c.authority = s.lamports c.authority + s.lamports c.recordAddr ∧
+      s'.lamports c.recordAddr = 0 ∧
+      s.lamports c.recordAddr ≥ r.deposit := by
+  obtain ⟨-, hpda, -⟩ := step_ok_preconditions h
+  obtain ⟨r, hr, -⟩ := remove_requires_record h
+  obtain ⟨h1, h2⟩ := remove_refunds_balance h hOff
+  refine ⟨r, hr, h1, h2, ?_⟩
+  rw [hpda]
+  exact hinv _ r hr
 
 theorem step_preserves_deposit_backed (hinv : DepositBacked env s)
     (hInj : ∀ a b, env.derive a = env.derive b → a = b)

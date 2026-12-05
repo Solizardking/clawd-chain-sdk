@@ -1,6 +1,6 @@
 91f399cd9dde55f4d7d7214240aa938f654d98eb4ae1295f77beb5a5048e2511  ./Cargo.lock
 ff540e7458b83902d68f123c64686c4b4d3ceccfa79303409ad4b50253cc61c3  ./Cargo.toml
-71edf65c947fae7a25e65bc9a46be3e4ead03c75cd45c07321dc1e844a9e3977  ./SPEC.md
+95c786b7142ac5cb3b56a7b2f42ec31d81aa1067122a5fea09a34e7e50854ff5  ./SPEC.md
 b566c3379e875ec951a9abc2a06af05577b264c7e749e4906298a470c7f6308b  ./clawd-pq-key-registry-interface/Cargo.toml
 32de8902a35c094ddb9254a22fd70202fea42a752d7a06f538c74e112b3c0ca0  ./clawd-pq-key-registry-interface/src/commitment.rs
 8b3ed7f42d18454e18c56323709fe094b1445242953f2357a7ac0f5241219058  ./clawd-pq-key-registry-interface/src/error.rs
@@ -10,10 +10,10 @@ da01c78b064e0fd14573e348749f2ef4aafdbb4d58375a87ba0641796e433f50  ./clawd-pq-key
 ce522411ab9daa98d8b45211ec702e4ec5cd41f090ff6bd7a7d340dc328a5024  ./clawd-pq-key-registry-interface/src/scheme.rs
 3976de4a591012f500ece5646628e3c697ffe737a47e0c1d2bac7fd8d4731188  ./clawd-pq-key-registry-interface/src/state.rs
 d3c21040ebfa8d8c312b6008b47c0e11091f6a983c7e6a9812a5c74ad2b5d3f3  ./clawd-pq-key-registry-program/Cargo.toml
-71edf65c947fae7a25e65bc9a46be3e4ead03c75cd45c07321dc1e844a9e3977  ./clawd-pq-key-registry-program/SPEC.md
+95c786b7142ac5cb3b56a7b2f42ec31d81aa1067122a5fea09a34e7e50854ff5  ./clawd-pq-key-registry-program/SPEC.md
 fc5d6b3d1cf697cf343cace6f2dda9dd8f0ef39794f1ba60c700f43077e53b4e  ./clawd-pq-key-registry-program/src/lib.rs
 a7fa628fe09f08fb6cc3fa3c891f7506133f689c20cfdfef6ce1b9825717450c  ./clawd-pq-key-registry-program/src/processor.rs
-eebb24d44eb273d59fe3f494715805db2b9977720014a863b7b962761efbad33  ./docs/FORMAL-VERIFICATION.md
+77c544f280270fb1aa142cb677b27e29ad204b09fec7c8e052263ec9ea0f3c16  ./docs/FORMAL-VERIFICATION.md
 7a658e5e5022c067cda3505d9727355fdee7f6c71a20f0c9154239317f63a5a6  ./reference-lean-model/PqRegistry.lean
 283ea98bc4dd140c8c0feb613eed56c58b1137d18db1f3d8ba25679713ea93e4  ./reference-lean-model/PqRegistry/Bytes.lean
 400a93d1c729d6f3df42e1955594f14fa50aa8233c9f274d380bc08f82140549  ./reference-lean-model/PqRegistry/Commitment.lean
@@ -22,7 +22,7 @@ eebb24d44eb273d59fe3f494715805db2b9977720014a863b7b962761efbad33  ./docs/FORMAL-
 63b8b36c4435d943bff49af6d2b40d254a9382b6df9103149dc8c8d80b207528  ./reference-lean-model/PqRegistry/Record.lean
 94e312a13fc6f924e85cf33cc0201586fb408c6b85dce713c93156e4a040e904  ./reference-lean-model/PqRegistry/Scheme.lean
 a692c909b3055ab320fa31ce5b3a0aaad1907148ba05a87f38380bab7de8d3ca  ./reference-lean-model/PqRegistry/Serialization.lean
-101bb93f93067bec10ea00c4e049b1f5eaa571704524cee79b93ddedb079e935  ./reference-lean-model/PqRegistry/Theorems.lean
+ad163df539599d73e0ad2b783c8e0b5abf5affe7361f325af8789d6c3d89fe40  ./reference-lean-model/PqRegistry/Theorems.lean
 835f9ec4a891a5e8eec9ce45242a5ce4ab2f8e450f5a7963efbcf7fadc620384  ./reference-lean-model/lakefile.toml
 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  ./reference-lean-model/lean-toolchain
-2548021c2dfa8b7a085c443458e9b7d57f0460c1a1b22a293c883dac98787213  clawd-pq-registry-aristotle.tar.gz
+2073cefca1f2810e710010258dba17ba563f96e05ff9370c3e046338dc091579  clawd-pq-registry-aristotle.tar.gz

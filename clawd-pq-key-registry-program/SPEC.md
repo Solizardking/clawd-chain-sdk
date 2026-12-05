@@ -53,10 +53,14 @@ P7. **Replace preserves.** On successful `Replace`, account 1's record keeps
     `authority`, `deposit_lamports` and `registered_slot`, sets `commitment`
     and `schemes` from the instruction and `updated_slot` to the current slot;
     no lamports move. With assumption 1, `updated_slot` never decreases.
-P8. **Remove deletes and refunds.** On successful `Remove`, account 1 ends with
-    0 lamports, 0 data bytes and owner = system program, and account 0 gains
-    exactly account 1's prior balance. If that balance equalled the stored
-    `deposit_lamports`, the refund equals the deposit.
+P8. **Remove deletes and refunds (full-balance close).** On successful `Remove`,
+    account 1 ends with 0 lamports, 0 data bytes and owner = system program, and
+    Remove transfers the record account's entire balance to the owner (account 0
+    gains exactly account 1's prior balance), which is >= the stored
+    `deposit_lamports`. The balance can exceed the deposit because anyone may
+    send lamports to the record account; closing with the full balance is
+    intended. Corollary: if that balance equalled the stored deposit, the
+    refund equals the deposit exactly.
 P9. **Owner check on stored records.** `Replace` / `Remove` on a record whose
     stored `authority` differs from account 0 returns `Custom(11)`
     (`AuthorityMismatch`); on an account not owned by `program_id`, `Custom(9)`

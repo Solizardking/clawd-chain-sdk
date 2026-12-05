@@ -8,10 +8,10 @@ explicit go for this project.
 |---|---|
 | `make-bundle.sh` | rebuilds `staged/` from an explicit file list, generates its Cargo.lock, packs the tarball, writes `FILELIST.txt` and `SHA256SUMS` |
 | `staged/` | the upload (git-ignored; recreate with `./make-bundle.sh`) |
-| `clawd-pq-registry-aristotle.tar.gz` | packed `staged/` (sha256 `2548021c2dfa8b7a085c443458e9b7d57f0460c1a1b22a293c883dac98787213`) |
+| `clawd-pq-registry-aristotle.tar.gz` | packed `staged/` (sha256 `2073cefca1f2810e710010258dba17ba563f96e05ff9370c3e046338dc091579`) |
 | `PROMPT.md` | the goal text sent with the run |
 | `FILELIST.txt`, `SHA256SUMS` | the 27 staged files and their hashes |
-| `DRY-RUN.txt` | `aristotle submit --dry-run` output: 27 files, 34.7 KB, matches `FILELIST.txt` |
+| `DRY-RUN.txt` | `aristotle submit --dry-run` output: 27 files, 35.2 KB, matches `FILELIST.txt` |
 | `RECORD.md` | run record (empty until a run happens) |
 
 ## Contents
