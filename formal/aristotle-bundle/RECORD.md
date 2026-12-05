@@ -2,16 +2,17 @@
 
 | field | value |
 |---|---|
-| status | uploaded; run NOT started: waiting on dev's billing confirmation (2026-12-04 19:31 EST) |
+| status | IN_PROGRESS; started 2026-12-04 19:32:45 EST after dev confirmed billing (org `cheshire`); open question ac5338e6 at 19:36 EST |
 | owner approval for upload | given 2026-12-04 19:30 EST: "Yes, upload the PQ registry bundle to Harmonic Aristotle and start the run" |
 | upload id | `92a3a12a-c007-481d-89ff-f8a0b82535d0` (MCP, stored 27 files, 122.9 KB unpacked, 0 left out) |
 | billing confirmation | start_run returned confirmation_required; paying org `cheshire`; no cost estimate (depends on run length); confirming enables 90-day auto-start for that org |
-| project id / run id | none yet |
+| project id / run id | `d205b09c-7f89-4985-bea6-4e8cf64fa0ee` / `53cc44c7-7633-49e4-a51f-e3577516e476` |
 | balance before | 48,559,226 microcredits (~4,856 credits) at 2026-12-04 19:30 EST |
-| balance after | n/a (no run) |
+| balance at run start | 48,472,000 microcredits |
+| balance after | run in progress (28,786 microcredits used by 19:36 EST) |
 | bundle | `clawd-pq-registry-aristotle.tar.gz`, sha256 `2073cefca1f2810e710010258dba17ba563f96e05ff9370c3e046338dc091579`, 27 files, 35.2 KB |
 | secret scan | clean |
 | dry-run | `Dry run: would upload 27 files (35.2 KB).` |
 | prompt | PROMPT.md (verbatim) |
-| questions | none |
+| questions | `ac5338e6-de3a-5c1a-bd39-95e1d74b081f` (19:36 EST): how to report P2/P5/P9 when earlier checks pre-empt the stated error; default = literal verdict + proof assuming earlier checks pass. Disposition: surfaced to dev, pending |
 | per-property outcomes | none |
