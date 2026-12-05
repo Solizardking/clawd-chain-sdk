@@ -111,13 +111,14 @@ impl FeeRateGovernor {
             me.max_lamports_per_signature = me.target_lamports_per_signature * 10;
 
             // What the cluster should charge at `latest_signatures_per_slot`
-            let desired_lamports_per_signature =
-                me.max_lamports_per_signature
-                    .min(me.min_lamports_per_signature.max(
-                        me.target_lamports_per_signature
-                            * core::cmp::min(latest_signatures_per_slot, u32::MAX as u64)
-                            / me.target_signatures_per_slot,
-                    ));
+            let desired_lamports_per_signature = me.max_lamports_per_signature.min(
+                me.min_lamports_per_signature.max(
+                    (me.target_lamports_per_signature
+                        * core::cmp::min(latest_signatures_per_slot, u32::MAX as u64))
+                    .checked_div(me.target_signatures_per_slot)
+                    .unwrap_or(0), // unreachable: target_signatures_per_slot > 0
+                ),
+            );
 
             trace!(
                 "desired_lamports_per_signature: {}",

@@ -212,7 +212,7 @@
   "program_id_hex": "9267b8a0e4453ad555a8b48ab4d4f7c9a02d78522c2141d7729529f1f3c01732",
   "record_len": 120,
   "record_seed_utf8": "pq-key-registry",
-  "status": "EXPERIMENTAL proposal; no program is deployed. Program id is a placeholder.",
+  "status": "EXPERIMENTAL, unaudited. Program deployed on Clawd Chain at program_id_base58 (stores commitments only; does not verify PQ signatures).",
   "tags_utf8": {
     "leaf": "clawd-pqkr-v1:leaf",
     "node": "clawd-pqkr-v1:node",

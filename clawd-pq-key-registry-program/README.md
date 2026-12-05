@@ -13,7 +13,8 @@ signature; `Remove` closes the record and refunds its lamports.
 
 ```sh
 cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
-cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
+cargo test -p clawd-pq-key-registry-program   # LiteSVM, part of cargo test --workspace
 ```
 
 Deployment details, limits, upgrade and rollback: `../docs/POST-QUANTUM-PLAN.md` §5a.
+Properties for formal verification: [`SPEC.md`](SPEC.md); Lean 4 model: `../formal/`.

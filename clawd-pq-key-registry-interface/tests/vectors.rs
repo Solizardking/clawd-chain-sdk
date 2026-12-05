@@ -89,7 +89,7 @@ fn build() -> Value {
     let a2: [u8; 32] = core::array::from_fn(|i| i as u8);
     json!({
         "format": "clawd-pq-key-registry-v1",
-        "status": "EXPERIMENTAL proposal; no program is deployed. Program id is a placeholder.",
+        "status": "EXPERIMENTAL, unaudited. Program deployed on Clawd Chain at program_id_base58 (stores commitments only; does not verify PQ signatures).",
         "encoding": "hex = lowercase hex; all integers little-endian; hash = SHA-256",
         "program_id_base58": PROGRAM_ID.to_string(),
         "program_id_hex": hex::encode(PROGRAM_ID.to_bytes()),

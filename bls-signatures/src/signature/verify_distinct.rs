@@ -132,7 +132,7 @@ impl SignatureProjective {
         #[cfg(feature = "parallel")]
         entries.par_sort_unstable_by(|a, b| a.message_key.cmp(&b.message_key));
         #[cfg(not(feature = "parallel"))]
-        entries.sort_unstable_by(|a, b| a.message_key.cmp(&b.message_key));
+        entries.sort_unstable_by_key(|a| a.message_key);
 
         for group in entries.chunk_by_mut(|a, b| a.message_key == b.message_key) {
             if let Some((first, rest)) = group.split_first_mut() {

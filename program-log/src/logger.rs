@@ -5,7 +5,7 @@ use core::{
 use solana_define_syscall::definitions::{sol_log_, sol_remaining_compute_units};
 
 /// Bytes for a truncated `str` log message.
-const TRUNCATED_SLICE: [u8; 3] = [b'.', b'.', b'.'];
+const TRUNCATED_SLICE: [u8; 3] = *b"...";
 
 /// Byte representing a truncated log.
 const TRUNCATED: u8 = b'@';

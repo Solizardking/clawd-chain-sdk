@@ -50,20 +50,26 @@ in `scripts/clawd/check_vectors.py`.
 export OPENSSL_LIB_DIR=/usr/lib/x86_64-linux-gnu OPENSSL_INCLUDE_DIR=/usr/include
 
 cargo check --workspace
-cargo test -p clawd-chain-cluster -p clawd-pq-key-registry-interface
+cargo test -p clawd-chain-cluster -p clawd-pq-key-registry-interface -p clawd-pq-key-registry-program
 cargo test -p clawd-pq-signatures --features all-schemes
 cargo test -p clawd-privacy-rings --features http
 python3 scripts/clawd/check_vectors.py
 
-# Registry program: SBF build + LiteSVM tests (LiteSVM needs Rust >= 1.97)
-cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
-cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
+# Everything, including the registry program's LiteSVM tests (they run
+# cargo-build-sbf first if target/deploy/*.so is missing; rebuild after edits)
+cargo test --workspace
+
+# Lean 4 model (formal/) and its conformance with the Rust code and vectors
+(cd formal && lake build)
+CLAWD_REQUIRE_LEAN=1 cargo test -p clawd-pq-key-registry-interface --test lean_conformance
 
 # Optional live Privacy Rings test (3 reads = 30 Helius credits):
 HELIUS_API_KEY=... cargo test -p clawd-privacy-rings --features http --test live -- --ignored
 ```
 
-The toolchain is pinned by `rust-toolchain.toml` (Rust 1.93.0, from upstream).
+The toolchain is pinned by `rust-toolchain.toml` (Rust 1.97.1; upstream used 1.93.0). The
+workspace MSRV (`rust-version`) stays 1.89.0 because on-chain crates must still build with
+Solana platform-tools (`cargo-build-sbf`, rustc 1.95-sbpf).
 
 ## Example
 

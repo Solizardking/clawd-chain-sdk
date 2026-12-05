@@ -178,15 +178,16 @@ closes the record and refunds all its lamports to the authority. Errors are
   (`solana program set-upgrade-authority <id> --final`), before relying on it.
 * Experimental and unaudited. Testnet chain, no value.
 
-**Tests.** `clawd-pq-key-registry-program/litesvm-tests` runs the built
+**Tests.** `clawd-pq-key-registry-program/tests/litesvm.rs` runs the built
 `.so` in LiteSVM (happy path checked against the interface's reference
 processor; unsigned authority, wrong-PDA, forged-record, double register,
 replace/remove before register, bad data, wrong system program, pre-funded
-PDA). It is outside the workspace because LiteSVM/Agave 4.x needs Rust ≥ 1.97:
+PDA). It is part of `cargo test --workspace` (toolchain 1.97.1); a formal
+Lean 4 model is in `formal/` (`docs/FORMAL-VERIFICATION.md`):
 
 ```sh
 cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml
-cargo +stable test --manifest-path clawd-pq-key-registry-program/litesvm-tests/Cargo.toml
+cargo test -p clawd-pq-key-registry-program
 python3 scripts/clawd/pq_registry_smoke.py <keypair.json>   # live end-to-end, ~15,000 lamports
 ```
 

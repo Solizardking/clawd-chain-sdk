@@ -1,5 +1,7 @@
-//! Runs the built SBF program in LiteSVM. Build it first:
-//! `cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml`.
+//! Runs the built SBF program in LiteSVM. The binary comes from
+//! `cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml`
+//! (run automatically if `target/deploy/*.so` is missing). Rebuild after
+//! changing the program: a stale `.so` is not detected.
 
 use {
     clawd_pq_key_registry_interface::RegistryError,
@@ -23,7 +25,7 @@ use {
 
 const SO: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../target/deploy/clawd_pq_key_registry_program.so"
+    "/../target/deploy/clawd_pq_key_registry_program.so"
 );
 const SYSTEM: Address = Address::new_from_array([0; 32]);
 
@@ -50,7 +52,25 @@ fn conv(ix: solana_instruction::Instruction) -> Instruction {
     }
 }
 
+/// Builds the SBF binary with `cargo-build-sbf` if it is missing, so that
+/// `cargo test --workspace` works from a clean checkout.
+fn ensure_built() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        if std::path::Path::new(SO).exists() {
+            return;
+        }
+        let status = std::process::Command::new("cargo-build-sbf")
+            .arg("--manifest-path")
+            .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+            .status()
+            .expect("cargo-build-sbf not found; install the Agave/Solana CLI tools");
+        assert!(status.success(), "cargo-build-sbf failed");
+    });
+}
+
 fn setup() -> (LiteSVM, Keypair) {
+    ensure_built();
     let mut svm = LiteSVM::new();
     svm.add_program_from_file(a(PROGRAM_ID), SO)
         .expect("build the program with cargo-build-sbf first");
@@ -162,7 +182,7 @@ fn lifecycle_matches_reference_model() {
     assert_eq!(after, before + deposit - 5000);
     assert!(svm
         .get_account(&pda)
-        .map_or(true, |x| x.lamports == 0 && x.data.is_empty()));
+        .is_none_or(|x| x.lamports == 0 && x.data.is_empty()));
 
     // can register again after remove
     send(
