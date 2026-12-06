@@ -1,0 +1,23 @@
+# Anchor CLI config for the Clawd Chain Anchor layer examples.
+# `anchor build` / `anchor test` use the local validator; Clawd Chain is
+# configured but nothing is deployed from this repo without review.
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+pq_gated_vault = "He7LC8f5WqY9mysYzxG6LL5NkpfuHNiE73twrVkwAntW"
+
+
+# Clawd Chain (Agave 4.3.2 + Alpenglow, genesis BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP)
+# is not an Anchor cluster name; pass its RPC URL. Deploy only after review:
+#   anchor deploy --provider.cluster https://rpc.clawdchain.trade
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p pq-gated-vault --test litesvm"

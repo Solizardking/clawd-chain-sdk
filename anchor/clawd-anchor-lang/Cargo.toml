@@ -1,0 +1,27 @@
+[package]
+name = "clawd-anchor-lang"
+description = "Clawd Chain Anchor layer: anchor-lang plus post-quantum signer constraints, PQ key registry accounts and CPI, and Clawd Chain cluster constants."
+version = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[features]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+# Off-chain only: re-export the Solana Privacy Rings indexer client.
+privacy-rings = ["dep:clawd-privacy-rings"]
+privacy-rings-http = ["privacy-rings", "clawd-privacy-rings/http"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+clawd-chain-cluster = { workspace = true }
+clawd-pq-key-registry-interface = { workspace = true }
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+clawd-privacy-rings = { workspace = true, optional = true }
+
+[lints]
+workspace = true

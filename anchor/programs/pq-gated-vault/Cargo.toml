@@ -1,0 +1,36 @@
+[package]
+name = "pq-gated-vault"
+description = "Example Clawd Chain Anchor program: a CLAWD vault whose withdrawals require a signer with a registered post-quantum key."
+version = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "pq_gated_vault"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "clawd-anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }
+clawd-anchor-lang = { workspace = true }
+
+# Tests load target/deploy/*.so (built with cargo-build-sbf) into LiteSVM.
+[dev-dependencies]
+litesvm = "0.18.3"
+solana-keypair = "3"
+solana-signer = "3"
+solana-transaction = "4"
+solana-account = "4"
+
+[lints]
+workspace = true
