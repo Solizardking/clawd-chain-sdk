@@ -41,6 +41,15 @@ from the public RPC on 2026-12-04).
 | [`clawd-pq-signatures`](clawd-pq-signatures) | `PqSigner` trait, `verify()`, HKDF-SHA512 key derivation from an existing Ed25519 seed; SLH-DSA (default), Falcon-512 (`falcon`), ML-DSA-44 (`ml-dsa`) | **experimental, unaudited** |
 | [`clawd-privacy-rings`](clawd-privacy-rings) | typed models + blocking client (`http` feature) for the Helius Solana Privacy Rings indexer (7 methods), configurable base URL | works against Helius mainnet; no Clawd Chain indexer exists yet |
 
+### Clawd Chain Anchor layer
+
+[`anchor/`](anchor) is an Anchor 1.2 layer for writing Clawd Chain programs:
+`clawd-anchor-lang` (PQ-signer account constraints backed by the PQ key
+registry, registry CPI builders, cluster constants), the `clawd-anchor` CLI
+(`init`, `cluster`, `verify-rpc`, `pq-record`), an example program with
+LiteSVM tests, and the `@clawd-chain/anchor` TypeScript client. Experimental,
+not deployed; see [anchor/README.md](anchor/README.md).
+
 Shared byte-exact test vectors for other implementations (the Lean client)
 are in [`vectors/`](vectors), with an independent stdlib-only Python checker
 in `scripts/clawd/check_vectors.py`.

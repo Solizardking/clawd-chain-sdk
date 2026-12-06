@@ -19,3 +19,11 @@ Path In the AI Era" (Sam Kim, Anza, 2026-12-03). The privacy-rings client
 follows the Helius Solana Privacy Rings API reference (OpenAPI 0.51.2); test
 fixtures under clawd-privacy-rings/tests/fixtures are copied from that
 reference's published examples.
+
+The Clawd Chain Anchor layer under anchor/ (clawd-anchor-lang, clawd-anchor-cli,
+the pq-gated-vault example and the @clawd-chain/anchor TypeScript client) is new
+work under Apache-2.0. It is built on Anchor (https://github.com/solana-foundation/anchor,
+formerly coral-xyz/anchor), Copyright Coral and the Anchor contributors, licensed
+under the Apache License, Version 2.0. anchor-lang and @anchor-lang/core are used
+as unmodified dependencies; no Anchor source is vendored. The design also follows
+the in-memory Anchor-compatible runtime in themusebook/clawd-chain (chain/anchor.js).

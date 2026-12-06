@@ -1,4 +1,6 @@
 [workspace]
+# `anchor/` is its own workspace (anchor-lang from crates.io); see anchor/README.md.
+exclude = ["anchor"]
 members = [
     "clawd-chain-cluster",
     "clawd-pq-key-registry-interface",

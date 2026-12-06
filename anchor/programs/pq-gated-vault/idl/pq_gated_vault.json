@@ -1,0 +1,454 @@
+{
+  "address": "He7LC8f5WqY9mysYzxG6LL5NkpfuHNiE73twrVkwAntW",
+  "metadata": {
+    "name": "pq_gated_vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Example Clawd Chain Anchor program: a CLAWD vault whose withdrawals require a signer with a registered post-quantum key.",
+    "repository": "https://github.com/Solizardking/clawd-chain-sdk"
+  },
+  "instructions": [
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "required_scheme",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "verify_pq_key",
+      "docs": [
+        "Proves on chain that `key` is one of the owner's committed PQ keys."
+      ],
+      "discriminator": [
+        43,
+        9,
+        32,
+        175,
+        199,
+        148,
+        194,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "pq",
+          "accounts": [
+            {
+              "name": "authority",
+              "signer": true
+            },
+            {
+              "name": "record",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      112,
+                      113,
+                      45,
+                      107,
+                      101,
+                      121,
+                      45,
+                      114,
+                      101,
+                      103,
+                      105,
+                      115,
+                      116,
+                      114,
+                      121
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "authority"
+                  }
+                ],
+                "program": {
+                  "kind": "const",
+                  "value": [
+                    146,
+                    103,
+                    184,
+                    160,
+                    228,
+                    69,
+                    58,
+                    213,
+                    85,
+                    168,
+                    180,
+                    138,
+                    180,
+                    212,
+                    247,
+                    201,
+                    160,
+                    45,
+                    120,
+                    82,
+                    44,
+                    33,
+                    65,
+                    215,
+                    114,
+                    149,
+                    41,
+                    241,
+                    243,
+                    192,
+                    23,
+                    50
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pq.authority",
+                "account": "PqSigner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "scheme",
+          "type": "u16"
+        },
+        {
+          "name": "key",
+          "type": "bytes"
+        },
+        {
+          "name": "proof",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "Owner-only, PQ-gated. Keeps the vault rent-exempt."
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pq_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  113,
+                  45,
+                  107,
+                  101,
+                  121,
+                  45,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                146,
+                103,
+                184,
+                160,
+                228,
+                69,
+                58,
+                213,
+                85,
+                168,
+                180,
+                138,
+                180,
+                212,
+                247,
+                201,
+                160,
+                45,
+                120,
+                82,
+                44,
+                33,
+                65,
+                215,
+                114,
+                149,
+                41,
+                241,
+                243,
+                192,
+                23,
+                50
+              ]
+            }
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "PqKeyVerified",
+      "discriminator": [
+        45,
+        246,
+        4,
+        187,
+        72,
+        227,
+        25,
+        218
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InsufficientFunds",
+      "msg": "Not enough CLAWD above the rent-exempt minimum"
+    }
+  ],
+  "types": [
+    {
+      "name": "PqKeyVerified",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "scheme",
+            "type": "u16"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "required_scheme",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "last_verified_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}
