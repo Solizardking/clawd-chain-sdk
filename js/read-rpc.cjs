@@ -1,7 +1,7 @@
 // Read-only SVM RPC client. Genesis checks detect misconfiguration, not malicious RPCs.
 const networks = Object.freeze({
   clawd: Object.freeze({ genesis: 'BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP', symbol: 'CLAWD', decimals: 9 }),
-  solana: Object.freeze({ genesis: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', symbol: 'SOL', decimals: 9 }),
+  solana: Object.freeze({ genesis: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', symbol: 'SOL', decimals: 9 }),
   x1: Object.freeze({ genesis: '4SvBP3omtvcCVWdxq1zBY5cDp4wndjsThb6nEMn6iMdN', symbol: 'XNT', decimals: 9 }),
 });
 const reads = new Set(['getGenesisHash','getHealth','getSlot','getBlockHeight','getVersion','getEpochInfo','getBalance','getAccountInfo','getSignatureStatuses']);
