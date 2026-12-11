@@ -35,10 +35,16 @@ jobs:
           set -euo pipefail
           docker pull --platform linux/amd64 "$IMAGE"
           docker run --rm --platform linux/amd64 --entrypoint /bin/bash \
-            -v "$RUNNER_TEMP/pq-build:/workspace" -w /workspace "$IMAGE" -lc '
+            -v "$RUNNER_TEMP/pq-build:/workspace" -w /workspace "$IMAGE" -c '
               set -e
               uname -m
-              solana --version
+              export PATH="/usr/local/cargo/bin:$HOME/.cargo/bin:$PATH"
+              cargo --version
+              rustc --version
+              command -v cargo-build-sbf
+              cargo-build-sbf --version
+              cargo install cargo-build-sbf --version 4.1.0 --locked --root /tmp/pq-builder
+              export PATH="/tmp/pq-builder/bin:$PATH"
               cargo-build-sbf --version
               cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml --arch v3 --tools-version v1.54 -- --locked
             ' 2>&1 | tee "$RUNNER_TEMP/pq-evidence/build.log"
@@ -56,7 +62,7 @@ jobs:
           raw = hashlib.sha256(b).hexdigest()
           trimmed = hashlib.sha256(b.rstrip(b"\0")).hexdigest()
           expected = os.environ["EXPECTED"]
-          receipt = dict(source=os.environ["SOURCE"], image=os.environ["IMAGE"], architecture="sBPF v3", platform_tools="v1.54", size=len(b), raw_sha256=raw, trailing_zero_trimmed_sha256=trimmed, previously_recorded_mainnet_hash=expected, raw_match=raw==expected, trimmed_match=trimmed==expected)
+          receipt = dict(source=os.environ["SOURCE"], image=os.environ["IMAGE"], architecture="sBPF v3", platform_tools="v1.54", cargo_build_sbf="4.1.0", size=len(b), raw_sha256=raw, trailing_zero_trimmed_sha256=trimmed, previously_recorded_mainnet_hash=expected, raw_match=raw==expected, trimmed_match=trimmed==expected)
           print(json.dumps(receipt, indent=2))
           PY
           cat comparison.json >> "$GITHUB_STEP_SUMMARY"
