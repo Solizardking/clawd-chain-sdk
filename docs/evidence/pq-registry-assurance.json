@@ -41,14 +41,33 @@
       "status": "operator-reported",
       "sha256": "1e1610e313d8517ad754c2087f389fdf8375c4256da2ee64e1c04816e9103445",
       "scope": "archive not received or independently checked"
+    },
+    {
+      "kind": "cross-language-vectors",
+      "status": "tested",
+      "origin": "repository-ci",
+      "runId": 48868625626,
+      "jobId": 150278709675,
+      "revision": "433d87aa2cfe6a56dfdb3712b280e749cf3e97a2",
+      "historicalSourceCommit": "331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5",
+      "modelTheoremsAudited": 75,
+      "test": "lean_model_agrees_with_rust",
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "axiomAllowlist": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "scope": "finite vector agreement and model audit; no universal implementation or executable refinement proof"
     }
   ],
   "gates": {
-    "crossLanguageVectors": "pending-ci",
+    "crossLanguageVectors": "tested",
     "rustLeanCorrespondence": "pending",
     "sbpfRefinement": "pending",
     "independentReview": "pending",
-    "axiomImport": "pending",
+    "axiomImport": "merged-not-deployment-verified",
     "hadesImport": "pending",
     "onchainFormalAttestation": "pending"
   },
