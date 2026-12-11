@@ -11,14 +11,16 @@
   "declarations": 91,
   "unauthorizedAxioms": 0,
   "providerReportedArchiveSha256": "9245a79917863f7e8736a6c63a25ec0554042910170ccf95e8318f4ab8cf2a2d",
-  "archiveIndependentlyHashed": false,
+  "archiveIndependentlyHashed": true,
   "theoremManifestSha256": null,
-  "sourceInventorySha256": null,
-  "evidenceInventorySha256": null,
+  "sourceInventorySha256": "9c9e0cc59a9e89a53f5077204e9db97b95f428c37845001a64cae40dadf76610",
+  "evidenceInventorySha256": "3b8a560fdd563d9ca3b46a19586dd8f16a9b4a8dedea0ae2ee875183be73b59e",
   "assumptionsSha256": null,
   "reviewReportSha256": null,
   "signerId": null,
   "signatureHex": null,
   "executionAuthorized": false,
-  "runtimeCertificate": false
+  "runtimeCertificate": false,
+  "archiveReadbackRecord": "docs/evidence/lean-witness-v1-archive-readback.json",
+  "sourceFilesIndependentlyChecked": false
 }
