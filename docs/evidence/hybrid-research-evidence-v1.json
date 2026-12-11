@@ -1,0 +1,55 @@
+{
+  "schema": "clawd.hybrid.research-evidence.v1",
+  "classification": "SCOPED_RESEARCH",
+  "subject": "Hybrid authorization research; no deployed authorization engine",
+  "modelAudit": {
+    "status": "PASSED",
+    "sourceCommit": "93d3a9681520948b31eacd563e59b62d54052dfd",
+    "mergeCommit": "ece23f5e7091f4748aca459a566fe55c4236f6f1",
+    "toolchain": "Lean 4.36.0",
+    "kernelCommit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "declarations": 91,
+    "allowedAxioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "unauthorizedAxioms": 0,
+    "workflowRun": 48890141539,
+    "job": 150354225543,
+    "artifact": 16576406716,
+    "scope": "Abstract model and representation declarations; no concrete runtime correspondence"
+  },
+  "verifier": {
+    "status": "PASSED_TESTS",
+    "workflowRun": 48872356811,
+    "artifact": 16569010932,
+    "sourceCommit": "f55fdf8459abdfc9fa30a6e44dd2fc4aeae5582c",
+    "elfSha256": "8f1ed507b61d8862ef663387679813de9913bc1cf8d9dcf2a52db9e225ea6ad1",
+    "vectors": 23,
+    "scope": "Synthetic verifier conformance only"
+  },
+  "transport": {
+    "status": "PASSED_OFFLINE_SERIALIZATION",
+    "workflowRun": 48879094723,
+    "serializedBytes": 2129,
+    "payloadBytes": 1951,
+    "scope": "Inert unsigned Rust SDK envelope"
+  },
+  "release": {
+    "concreteImplementationCorrespondence": false,
+    "runtimeAtomicity": false,
+    "validatorTransportValidated": false,
+    "independentReviewComplete": false,
+    "formalRuntimeCertificateIssued": false,
+    "onChainAuthorizationAttested": false,
+    "productionAuthorized": false,
+    "devnetRehearsed": false
+  },
+  "integrity": {
+    "signed": false,
+    "independentlyReplayed": false,
+    "artifactContentsIndependentlyHashed": false,
+    "classification": "CI observation record, not a cryptographic receipt"
+  }
+}

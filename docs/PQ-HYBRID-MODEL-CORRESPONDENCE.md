@@ -1,12 +1,12 @@
 # Hybrid authorization: model correspondence and release boundary
 
-Status: offline abstract research. New declarations require CI kernel checking and axiom audit. Not an executable authorization gate or a Rust-to-Lean proof.
+Status: offline abstract research. The new declarations passed CI kernel checking and axiom audit in run 48890141539, job 150354225543. Not an executable authorization gate or a Rust-to-Lean proof.
 
 ## Existing evidence
 
 - FN-DSA reference, Lean fast/spec and compiled verifier agreed on 23 synthetic fixtures: workflow 48872356811.
 - Rust transaction v1 serialization workflow 48879094723 measured 2,129 bytes for an unsigned envelope with 1,951 inert bytes. No validator execution, no valid signature and no complete authorization transaction.
-- The earlier policy audit passed 75 declarations; the current manifest also includes the eight separate representation declarations. Do not claim a new count until CI reports it.
+- The completed Lean job audited 91 declarations (75 prior policy/registry declarations, eight representation declarations and eight new hybrid model declarations); allowed axioms only. The complete workflow was still running when this job was inspected.
 
 ## New model
 
