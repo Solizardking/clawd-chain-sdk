@@ -83,3 +83,11 @@ import PqRegistry
 #print axioms PqRegistry.image_replace_wf
 #print axioms PqRegistry.image_step_preserves_wf
 #print axioms PqRegistry.image_step_readback
+#print axioms PqRegistry.hybrid_observation_refines_acceptance
+#print axioms PqRegistry.hybrid_acceptance_refines_observation
+#print axioms PqRegistry.hybrid_model_step_refines
+#print axioms PqRegistry.hybrid_model_failure_unchanged
+#print axioms PqRegistry.hybrid_model_nonce_bounded
+#print axioms PqRegistry.hybrid_model_exhaustion_rejects
+#print axioms PqRegistry.hybrid_model_replay_excluded
+#print axioms PqRegistry.hybrid_model_commit_visible
