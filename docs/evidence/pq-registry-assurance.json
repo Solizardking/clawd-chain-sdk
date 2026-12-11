@@ -1,0 +1,61 @@
+{
+  "schema": "clawd-assurance-evidence-v1",
+  "subject": {
+    "network": "solana-mainnet-beta",
+    "programId": "E47J9WGgbnTUE4fi5s9kfeq3cpgCGXV273itGNEA6weW",
+    "programData": "6t1r877ecxBE1aTwUoprFFiRDMNiqdkztDESeYigpiZT",
+    "deploymentSlot": 479201716,
+    "sourceCommit": "331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5",
+    "rawSha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+    "normalizedHash": "31b8fad6aeca3e1f93025203a8f6cfcd3978a9bee38ec89b65f229db2a2c9105",
+    "sizeBytes": 77896
+  },
+  "evidence": [
+    {
+      "kind": "byte-reproduction",
+      "status": "tested",
+      "origin": "repository-ci",
+      "runId": 48706219776,
+      "jobId": 149718000703,
+      "artifactId": 16483214584,
+      "scope": "historical byte equality at observed slot; not current deployment state"
+    },
+    {
+      "kind": "lean-model",
+      "status": "kernel-checked",
+      "origin": "repository-ci",
+      "runId": 48706219776,
+      "jobId": 149718001008,
+      "artifactId": 16483003924,
+      "revision": "f26f20e4c62b03cf54204d9221cb7aca1a98f8eb",
+      "theoremCount": 67,
+      "axiomAllowlist": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "scope": "hand-written model only"
+    },
+    {
+      "kind": "local-model-archive",
+      "status": "operator-reported",
+      "sha256": "1e1610e313d8517ad754c2087f389fdf8375c4256da2ee64e1c04816e9103445",
+      "scope": "archive not received or independently checked"
+    }
+  ],
+  "gates": {
+    "crossLanguageVectors": "pending-ci",
+    "rustLeanCorrespondence": "pending",
+    "sbpfRefinement": "pending",
+    "independentReview": "pending",
+    "axiomImport": "pending",
+    "hadesImport": "pending",
+    "onchainFormalAttestation": "pending"
+  },
+  "claims": {
+    "fullExecutableCorrectness": false,
+    "independentThirdPartyReview": false,
+    "officialAttestationConfirmed": false,
+    "executionAuthorized": false
+  }
+}

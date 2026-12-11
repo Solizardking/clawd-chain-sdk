@@ -1,0 +1,64 @@
+name: PQ registry correspondence evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pq-registry-correspondence.yml'
+      - 'formal/**'
+      - 'docs/evidence/pq-registry-assurance.json'
+      - 'docs/PQ-REGISTRY-REFINEMENT.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-language-vectors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: pinned-source
+          persist-credentials: false
+      - name: Check identity of deployed source and model inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-source rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  pinned-source/Cargo.lock' | sha256sum -c -
+          cmp formal/lean-toolchain pinned-source/formal/lean-toolchain
+          for module in Bytes Scheme Record Instruction Commitment Model; do
+            cmp "formal/PqRegistry/$module.lean" "pinned-source/formal/PqRegistry/$module.lean"
+          done
+          cmp vectors/pq-key-registry-v1.json pinned-source/vectors/pq-key-registry-v1.json
+          git rev-parse HEAD
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Compare historical Rust against reviewed Lean model
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep the historical Rust source and lockfile intact. Substitute only
+          # the reviewed formal tree after checking executable model identity.
+          mv pinned-source/formal "$RUNNER_TEMP/historical-formal"
+          cp -a formal pinned-source/formal
+          cd pinned-source
+          lean --version
+          rustc --version
+          cd formal
+          lake build
+          lake env lean AuditRegistry.lean > "$RUNNER_TEMP/axiom-audit.txt" 2>&1
+          python3 audit-registry.py "$RUNNER_TEMP/axiom-audit.txt"
+          cd ..
+          CLAWD_REQUIRE_LEAN=1 cargo test --locked -p clawd-pq-key-registry-interface --test lean_conformance
+          git diff --exit-code -- Cargo.lock clawd-pq-key-registry-interface clawd-pq-key-registry-program
+          echo 'Cross-language vector agreement only; no universal implementation or sBPF refinement theorem.' >> "$GITHUB_STEP_SUMMARY"
