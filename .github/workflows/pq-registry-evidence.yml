@@ -32,7 +32,11 @@ jobs:
         if: always()
         with:
           name: pq-registry-reproduction
-          path: pinned-source/evidence/docker/
+          path: |
+            pinned-source/evidence/docker/clawd_pq_key_registry_program.so
+            pinned-source/evidence/docker/deployed.so
+            pinned-source/evidence/docker/runner-result.json
+          if-no-files-found: error
   lean-model:
     runs-on: ubuntu-latest
     timeout-minutes: 30
