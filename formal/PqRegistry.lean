@@ -9,3 +9,4 @@ import PqRegistry.Serialization
 import PqRegistry.HybridPolicy
 import PqRegistry.Representation
 import PqRegistry.HybridAtomicModel
+import PqRegistry.SemanticBridge
