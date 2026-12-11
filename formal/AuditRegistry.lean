@@ -91,3 +91,6 @@ import PqRegistry
 #print axioms PqRegistry.hybrid_model_exhaustion_rejects
 #print axioms PqRegistry.hybrid_model_replay_excluded
 #print axioms PqRegistry.hybrid_model_commit_visible
+#print axioms PqRegistry.compose_registry_simulation
+#print axioms PqRegistry.registry_model_observed_success
+#print axioms PqRegistry.registry_model_observed_error
