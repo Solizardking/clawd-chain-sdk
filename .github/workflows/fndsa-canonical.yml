@@ -1,0 +1,66 @@
+name: FN-DSA canonical conformance
+on:
+  pull_request:
+    paths: ['research/fndsa-canonical/**', 'research/hybrid-wire/**', '.github/workflows/fndsa-canonical.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Solizardking/lean-svm
+          ref: f55fdf8459abdfc9fa30a6e44dd2fc4aeae5582c
+          path: upstream
+          persist-credentials: false
+      - name: Install Lean launcher
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install upstream platform tools
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/platform-tools"
+          curl -fsSL https://github.com/anza-xyz/platform-tools/releases/download/v1.58/platform-tools-linux-x86_64.tar.bz2 | tar xj -C "$RUNNER_TEMP/platform-tools"
+          echo "SOLANA_TOOLS=$RUNNER_TEMP/platform-tools" >> "$GITHUB_ENV"
+      - name: Generate reference fixtures with locked upstream dependencies
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = f55fdf8459abdfc9fa30a6e44dd2fc4aeae5582c
+          mkdir -p upstream/svm-runner/src/bin evidence
+          cp research/fndsa-canonical/fixture.rs upstream/svm-runner/src/bin/clawd_fixture.rs
+          cargo run --locked --release --manifest-path upstream/svm-runner/Cargo.toml --bin clawd_fixture -- "$PWD/research/hybrid-wire/v1.hex" "$PWD/evidence/vectors.json" | tee evidence/reference.log
+      - name: Compare pure Lean models
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          lake build fndsa-vectors
+          .lake/build/bin/fndsa-vectors ../evidence/vectors.json | tee ../evidence/lean.log
+      - name: Build certified verifier and check in local LiteSVM
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          lake exe lean-svm build Examples.FnDsa512Verify Examples.FnDsa512Verify.entrypoint -o build/fndsa512_verify.so --certify 2>&1 | tee ../evidence/compiler.log
+          sha256sum build/fndsa512_verify.so | tee ../evidence/verifier.sha256
+          cp ../evidence/vectors.json tests/fndsa512/vectors.json
+          FNDSA_FUZZ=0 FNDSA_VERBOSE=1 cargo run --locked --release --manifest-path svm-runner/Cargo.toml --bin svm-runner -- fndsa512 | tee ../evidence/litesvm.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: fndsa-canonical-test-evidence
+          path: |
+            evidence/vectors.json
+            evidence/reference.log
+            evidence/lean.log
+            evidence/compiler.log
+            evidence/verifier.sha256
+            evidence/litesvm.log
+          if-no-files-found: warn
