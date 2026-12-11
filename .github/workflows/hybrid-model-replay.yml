@@ -1,0 +1,46 @@
+name: Pinned hybrid model replay
+on:
+  pull_request:
+    paths: ['.github/workflows/hybrid-model-replay.yml', 'docs/PQ-HYBRID-REPLAY.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ece23f5e7091f4748aca459a566fe55c4236f6f1
+          persist-credentials: false
+      - name: Install Lean launcher
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fresh replay and evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ece23f5e7091f4748aca459a566fe55c4236f6f1
+          mkdir -p replay-evidence
+          git rev-parse HEAD > replay-evidence/source.txt
+          git ls-files -z formal vectors | xargs -0 sha256sum > replay-evidence/source.sha256
+          cd formal
+          lean --version | tee ../replay-evidence/toolchain.txt
+          grep -F '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9' ../replay-evidence/toolchain.txt
+          lake build 2>&1 | tee ../replay-evidence/build.log
+          lake exe conformance ../vectors/pq-key-registry-v1.json | tee ../replay-evidence/conformance.log
+          lake env lean -DwarningAsError=true AuditRegistry.lean | tee ../replay-evidence/axioms.log
+          python3 audit-registry.py ../replay-evidence/axioms.log | tee ../replay-evidence/audit.log
+          grep -Fx 'Audited 91 theorem declarations; allowed axioms only.' ../replay-evidence/audit.log
+          cd ../replay-evidence
+          sha256sum source.txt source.sha256 toolchain.txt build.log conformance.log axioms.log audit.log > evidence.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pinned-hybrid-model-replay
+          path: replay-evidence/
+          if-no-files-found: error
