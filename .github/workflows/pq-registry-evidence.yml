@@ -1,0 +1,62 @@
+name: PQ registry reproduction and model audit
+on:
+  pull_request:
+    paths: ['formal/**', 'docs/evidence/**', 'scripts/clawd/reproduce-mainnet-registry.py', '.github/workflows/pq-registry-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: pinned-source
+          persist-credentials: false
+      - name: Reproduce exact historical build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-source rev-parse HEAD)" = "331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5"
+          echo "a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  pinned-source/Cargo.lock" | sha256sum -c -
+          mkdir -p pinned-source/evidence/docker
+          docker run --rm --platform linux/amd64 -v "$PWD/pinned-source:/build" -w /build --entrypoint /bin/bash solanafoundation/solana-verifiable-build@sha256:16053d845922e798ab1852d3fe222faf5a23eeb1db3a13d30b70d6b6e82184ae -c 'cargo-build-sbf --manifest-path /build/clawd-pq-key-registry-program/Cargo.toml --arch v3 --tools-version v1.54 --sbf-out-dir /build/evidence/docker -- --locked'
+          git -C pinned-source diff --exit-code -- Cargo.lock
+          python3 scripts/clawd/reproduce-mainnet-registry.py pinned-source/evidence/docker docs/evidence/pq-registry-mainnet.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pq-registry-reproduction
+          path: pinned-source/evidence/docker/
+  lean-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lean launcher
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check model and all declared theorems
+        working-directory: formal
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake build 2>&1 | tee build.log
+          lake exe conformance ../vectors/pq-key-registry-v1.json | tee conformance.log
+          lake env lean -DwarningAsError=true AuditRegistry.lean | tee axiom-audit.log
+          python3 audit-registry.py axiom-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pq-registry-model-audit
+          path: formal/*.log
