@@ -1,0 +1,27 @@
+name: Offline v1 serialization research
+on:
+  pull_request:
+    paths: ['transaction/**', 'message/**', 'docs/PQ-V1-OFFLINE-COMPATIBILITY.md', '.github/workflows/v1-offline-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  serialize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check inert v1 envelope
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version | tee v1-offline.log
+          cargo test --locked -p solana-transaction --features wincode,verify --test v1_offline_research -- --nocapture 2>&1 | tee -a v1-offline.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v1-offline-serialization-evidence
+          path: v1-offline.log
+          if-no-files-found: error
