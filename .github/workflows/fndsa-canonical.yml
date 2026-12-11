@@ -34,29 +34,36 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C upstream rev-parse HEAD)" = f55fdf8459abdfc9fa30a6e44dd2fc4aeae5582c
-          mkdir -p upstream/svm-runner/src/bin evidence
-          cp research/fndsa-canonical/fixture.rs upstream/svm-runner/src/bin/clawd_fixture.rs
-          cargo run --locked --release --manifest-path upstream/svm-runner/Cargo.toml --bin clawd_fixture -- "$PWD/research/hybrid-wire/v1.hex" "$PWD/evidence/vectors.json" | tee evidence/reference.log
+          mkdir -p "$RUNNER_TEMP/fndsa-upstream" "$GITHUB_WORKSPACE/evidence"
+          git -C upstream archive HEAD | tar -x -C "$RUNNER_TEMP/fndsa-upstream"
+          cd "$RUNNER_TEMP/fndsa-upstream"
+          mkdir -p svm-runner/src/bin
+          cp "$GITHUB_WORKSPACE/research/fndsa-canonical/fixture.rs" svm-runner/src/bin/clawd_fixture.rs
+          sha256sum svm-runner/Cargo.lock > "$GITHUB_WORKSPACE/evidence/lock.sha256"
+          cargo run --locked --release --manifest-path svm-runner/Cargo.toml --bin clawd_fixture -- "$GITHUB_WORKSPACE/research/hybrid-wire/v1.hex" "$GITHUB_WORKSPACE/evidence/vectors.json" | tee "$GITHUB_WORKSPACE/evidence/reference.log"
+          sha256sum -c "$GITHUB_WORKSPACE/evidence/lock.sha256"
       - name: Compare pure Lean models
-        working-directory: upstream
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/fndsa-upstream"
           lake build fndsa-vectors
-          .lake/build/bin/fndsa-vectors ../evidence/vectors.json | tee ../evidence/lean.log
+          .lake/build/bin/fndsa-vectors "$GITHUB_WORKSPACE/evidence/vectors.json" | tee "$GITHUB_WORKSPACE/evidence/lean.log"
       - name: Build certified verifier and check in local LiteSVM
-        working-directory: upstream
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/fndsa-upstream"
           mkdir -p build
-          lake exe lean-svm build Examples.FnDsa512Verify Examples.FnDsa512Verify.entrypoint -o build/fndsa512_verify.so --certify 2>&1 | tee ../evidence/compiler.log
-          sha256sum build/fndsa512_verify.so | tee ../evidence/verifier.sha256
-          cp ../evidence/vectors.json tests/fndsa512/vectors.json
-          FNDSA_FUZZ=0 FNDSA_VERBOSE=1 cargo run --locked --release --manifest-path svm-runner/Cargo.toml --bin svm-runner -- fndsa512 | tee ../evidence/litesvm.log
+          lake exe lean-svm build Examples.FnDsa512Verify Examples.FnDsa512Verify.entrypoint -o build/fndsa512_verify.so --certify 2>&1 | tee "$GITHUB_WORKSPACE/evidence/compiler.log"
+          sha256sum build/fndsa512_verify.so | tee "$GITHUB_WORKSPACE/evidence/verifier.sha256"
+          cp "$GITHUB_WORKSPACE/evidence/vectors.json" tests/fndsa512/vectors.json
+          FNDSA_FUZZ=0 FNDSA_VERBOSE=1 cargo run --locked --release --manifest-path svm-runner/Cargo.toml --bin svm-runner -- fndsa512 | tee "$GITHUB_WORKSPACE/evidence/litesvm.log"
+          sha256sum -c "$GITHUB_WORKSPACE/evidence/lock.sha256"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: fndsa-canonical-test-evidence
           path: |
+            evidence/lock.sha256
             evidence/vectors.json
             evidence/reference.log
             evidence/lean.log
