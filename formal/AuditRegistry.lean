@@ -75,3 +75,7 @@ import PqRegistry
 #print axioms PqRegistry.hybrid_rejects_missing_ed25519
 #print axioms PqRegistry.hybrid_nonce_advances
 #print axioms PqRegistry.hybrid_consumed_nonce_cannot_repeat
+#print axioms PqRegistry.image_read_roundtrip
+#print axioms PqRegistry.image_record_length
+#print axioms PqRegistry.image_read_canonical
+#print axioms PqRegistry.image_step_frame
