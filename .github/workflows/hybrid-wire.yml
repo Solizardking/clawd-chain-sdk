@@ -1,0 +1,20 @@
+name: Hybrid authorization wire research
+on:
+  pull_request:
+    paths: ['research/hybrid-wire/**', 'scripts/clawd/hybrid_wire_v1.py', 'docs/PQ-HYBRID-WIRE-V1.md', '.github/workflows/hybrid-wire.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Python and Rust offline conformance
+        run: |
+          set -euo pipefail
+          python3 scripts/clawd/hybrid_wire_v1.py
+          rustc --edition=2021 --test research/hybrid-wire/wire.rs -o "$RUNNER_TEMP/hybrid-wire-test"
+          "$RUNNER_TEMP/hybrid-wire-test"
