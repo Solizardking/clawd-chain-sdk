@@ -53,6 +53,9 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/fndsa-upstream"
           mkdir -p build
+          # Match upstream default build: materialize the Examples library before dynamic import.
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/evidence/lake-build.log"
+          test -s .lake/build/lib/lean/Examples/FnDsa512Verify.olean
           lake exe lean-svm build Examples.FnDsa512Verify Examples.FnDsa512Verify.entrypoint -o build/fndsa512_verify.so --certify 2>&1 | tee "$GITHUB_WORKSPACE/evidence/compiler.log"
           sha256sum build/fndsa512_verify.so | tee "$GITHUB_WORKSPACE/evidence/verifier.sha256"
           cp "$GITHUB_WORKSPACE/evidence/vectors.json" tests/fndsa512/vectors.json
@@ -67,6 +70,7 @@ jobs:
             evidence/vectors.json
             evidence/reference.log
             evidence/lean.log
+            evidence/lake-build.log
             evidence/compiler.log
             evidence/verifier.sha256
             evidence/litesvm.log
