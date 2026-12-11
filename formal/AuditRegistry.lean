@@ -67,3 +67,11 @@ import PqRegistry
 #print axioms PqRegistry.encode_decode
 #print axioms PqRegistry.decode_wf
 #print axioms PqRegistry.unpack_pack
+#print axioms PqRegistry.hybrid_requires_both
+#print axioms PqRegistry.hybrid_requires_enrolled_key
+#print axioms PqRegistry.hybrid_requires_action_binding
+#print axioms PqRegistry.hybrid_requires_live_approved_verifier
+#print axioms PqRegistry.hybrid_rejects_missing_pq
+#print axioms PqRegistry.hybrid_rejects_missing_ed25519
+#print axioms PqRegistry.hybrid_nonce_advances
+#print axioms PqRegistry.hybrid_consumed_nonce_cannot_repeat
