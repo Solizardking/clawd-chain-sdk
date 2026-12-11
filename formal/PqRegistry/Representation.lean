@@ -61,7 +61,9 @@ theorem image_register_wf {env : Env} {s s' : State} {c : Call}
     ∀ r, s'.records c.authority = some r → r.WF := by
   intro r hr
   have hv := (stepRegister_ok (step_ok_dispatch h)).2.2.2.1
-  have hv' : validSchemes sch = true := by simp [validSchemes, hv]
+  have hv' : validSchemes sch = true := by
+    unfold validSchemes
+    rw [hv] <;> rfl
   rw [register_creates h] at hr
   cases hr
   exact ⟨ha, hc, hv', hs, hd, ht, ht⟩
@@ -73,13 +75,22 @@ theorem image_replace_wf {env : Env} {s s' : State} {c : Call}
     (hs : ∀ x ∈ sch, x < 2 ^ 16) (ht : env.slot < 2 ^ 64) :
     ∀ r, s'.records c.authority = some r → r.WF := by
   intro r hr
-  obtain ⟨old, hOld, _, hv, hState⟩ := stepReplace_ok (step_ok_dispatch h)
-  have hv' : validSchemes sch = true := by simp [validSchemes, hv]
+  obtain ⟨_, _, _, hv, _⟩ := stepReplace_ok (step_ok_dispatch h)
+  have hv' : validSchemes sch = true := by
+    unfold validSchemes
+    rw [hv] <;> rfl
+  obtain ⟨old, new, hOld, hNew, hAuthority, hDeposit, hRegistered,
+    hUpdated, hCommit, hSchemes, _⟩ := replace_preserves h
   obtain ⟨ha, _, _, _, hd, hreg, _⟩ := hWF c.authority old hOld
-  rw [hState] at hr
-  simp only [update, if_pos rfl, Option.some.injEq] at hr
+  have he : new = r := Option.some.inj (hNew.symm.trans hr)
   subst r
-  exact ⟨ha, hc, hv', hs, hd, hreg, ht⟩
+  exact ⟨by rw [hAuthority]; exact ha,
+    by rw [hCommit]; exact hc,
+    by rw [hSchemes]; exact hv',
+    by rw [hSchemes]; exact hs,
+    by rw [hDeposit]; exact hd,
+    by rw [hRegistered]; exact hreg,
+    by rw [hUpdated]; exact ht⟩
 
 theorem image_step_preserves_wf {env : Env} {s s' : State} {c : Call} {ix : Ix}
     (h : step env s c ix = .ok s') (hWF : RecordsWF s)
