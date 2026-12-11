@@ -94,6 +94,22 @@
         "unresolved": 12
       },
       "scope": "Provider reports host-only proofs; no published new target proof artifacts. Solana target processing failed. Not independent approval or a proof of the historical ELF."
+    },
+    {
+      "kind": "sbpf-static-preflight",
+      "status": "tested",
+      "origin": "repository-ci",
+      "runId": 48878632013,
+      "jobId": 150313952117,
+      "revision": "6767436237926c73746ef3ee971c243cc0f43201",
+      "verifierRepository": "asymmetric-research/lean-svm",
+      "verifierRevision": "61170a60b7ce155b2c95f95a896d9043fab707d6",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rawSha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+      "sizeBytes": 77896,
+      "sourceArtifactRun": 48706219776,
+      "sourceArtifactId": 16483214584,
+      "scope": "historical ELF hash and byte equality, modeled loader and static verifier acceptance under upstream example v3 feature configuration; no proof of execution behavior, live runtime configuration, or independent approval"
     }
   ],
   "gates": {
@@ -103,7 +119,8 @@
     "independentReview": "pending",
     "axiomImport": "merged-not-deployment-verified",
     "hadesImport": "merged-not-deployment-verified",
-    "onchainFormalAttestation": "pending"
+    "onchainFormalAttestation": "pending",
+    "sbpfStaticPreflight": "tested"
   },
   "claims": {
     "fullExecutableCorrectness": false,
