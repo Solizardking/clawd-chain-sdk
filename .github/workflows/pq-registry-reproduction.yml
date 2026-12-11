@@ -1,0 +1,78 @@
+name: PQ registry Linux reproduction
+on:
+  push:
+    branches: [verify/pq-registry-linux-reproduction]
+    paths: ['.github/workflows/pq-registry-reproduction.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SOURCE: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+      IMAGE: solanafoundation/solana-verifiable-build@sha256:16053d845922e798ab1852d3fe222faf5a23eeb1db3a13d30b70d6b6e82184ae
+      EXPECTED: 31b8fad6aeca3e1f93025203a8f6cfcd3978a9bee38ec89b65f229db2a2c9105
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          persist-credentials: false
+      - name: Prepare clean locked source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p "$RUNNER_TEMP/pq-build" "$RUNNER_TEMP/pq-evidence"
+          git archive "$SOURCE" | tar -x -C "$RUNNER_TEMP/pq-build"
+          cd "$RUNNER_TEMP/pq-build"
+          test -f Cargo.lock
+          sha256sum Cargo.lock | tee "$RUNNER_TEMP/pq-evidence/lock.sha256"
+      - name: Build in pinned Linux image
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$IMAGE"
+          docker run --rm --platform linux/amd64 --entrypoint /bin/bash \
+            -v "$RUNNER_TEMP/pq-build:/workspace" -w /workspace "$IMAGE" -lc '
+              set -e
+              uname -m
+              solana --version
+              cargo-build-sbf --version
+              cargo-build-sbf --manifest-path clawd-pq-key-registry-program/Cargo.toml --arch v3 --tools-version v1.54 -- --locked
+            ' 2>&1 | tee "$RUNNER_TEMP/pq-evidence/build.log"
+          cp "$RUNNER_TEMP/pq-build/target/deploy/clawd_pq_key_registry_program.so" "$RUNNER_TEMP/pq-evidence/linux-registry.so"
+          cd "$RUNNER_TEMP/pq-build"
+          sha256sum -c "$RUNNER_TEMP/pq-evidence/lock.sha256"
+      - name: Compare with previously recorded mainnet hash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/pq-evidence"
+          python3 - <<'PY' | tee comparison.json
+          import hashlib, json, os
+          from pathlib import Path
+          b = Path("linux-registry.so").read_bytes()
+          raw = hashlib.sha256(b).hexdigest()
+          trimmed = hashlib.sha256(b.rstrip(b"\0")).hexdigest()
+          expected = os.environ["EXPECTED"]
+          receipt = dict(source=os.environ["SOURCE"], image=os.environ["IMAGE"], architecture="sBPF v3", platform_tools="v1.54", size=len(b), raw_sha256=raw, trailing_zero_trimmed_sha256=trimmed, previously_recorded_mainnet_hash=expected, raw_match=raw==expected, trimmed_match=trimmed==expected)
+          print(json.dumps(receipt, indent=2))
+          PY
+          cat comparison.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pq-registry-linux-evidence
+          path: ${{ runner.temp }}/pq-evidence/
+          if-no-files-found: warn
+      - name: Require matching recorded hash for candidate success
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"pq-evidence/comparison.json").read_text())
+          if not (r["raw_match"] or r["trimmed_match"]):
+              raise SystemExit("Hash mismatch: candidate not reproduced")
+          print("Candidate hash matches recorded target; independent RPC and official CLI verification still required.")
+          PY
