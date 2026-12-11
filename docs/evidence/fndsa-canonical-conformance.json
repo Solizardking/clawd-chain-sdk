@@ -1,0 +1,48 @@
+{
+  "schema": "clawd.research.verifier-evidence.v1",
+  "classification": "TESTED",
+  "scope": "synthetic FN-DSA canonical verifier conformance; not deployed authorization or independent security review",
+  "upstream": {
+    "repo": "Solizardking/lean-svm",
+    "commit": "f55fdf8459abdfc9fa30a6e44dd2fc4aeae5582c",
+    "pullRequest": "https://github.com/aeyakovenko/lean-svm/pull/37"
+  },
+  "sdkMerge": "89306206bc55015239829513dade3c099a31eece",
+  "workflow": "https://github.com/Solizardking/clawd-chain-sdk/actions/runs/48872356811",
+  "artifact": "https://github.com/Solizardking/clawd-chain-sdk/actions/runs/48872356811/artifacts/16569010932",
+  "referenceVersion": "0.4.0",
+  "canonicalMessageBytes": 371,
+  "publicKeyBytes": 897,
+  "signatureBytes": 666,
+  "contextBytes": 16,
+  "contextLengthFieldBytes": 1,
+  "verifierPayloadBytes": 1951,
+  "vectors": {
+    "total": 23,
+    "valid": 1,
+    "invalid": 22,
+    "randomFuzzCases": 0,
+    "referencePassed": true,
+    "pureLeanPassed": true,
+    "liteSvmPassed": true
+  },
+  "compiler": {
+    "loweringCertified": true,
+    "optimizationCertified": true,
+    "refinementCertified": true,
+    "verifiedOptimizationSteps": 154,
+    "unverifiedPeepholeRewrites": 0,
+    "elfBytes": 10872,
+    "sha256": "8f1ed507b61d8862ef663387679813de9913bc1cf8d9dcf2a52db9e225ea6ad1"
+  },
+  "maxValidComputeUnits": 561586,
+  "registryPolicyAudit": {
+    "declarations": 75,
+    "unauthorizedAxioms": 0,
+    "workflow": "https://github.com/Solizardking/clawd-chain-sdk/actions/runs/48868059651"
+  },
+  "productionAuthorized": false,
+  "deployed": false,
+  "independentReviewComplete": false,
+  "universalImplementationCorrespondenceProved": false
+}
