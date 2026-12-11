@@ -1,0 +1,17 @@
+name: LEAN Witness v1 offline research
+on:
+  pull_request:
+    paths: ['research/lean-witness/**', 'docs/LEAN-WITNESS-V1.md', 'docs/evidence/lean-witness-v1-candidate.json', '.github/workflows/lean-witness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Offline synthetic signature tests
+        run: node --test research/lean-witness/witness.test.mjs
