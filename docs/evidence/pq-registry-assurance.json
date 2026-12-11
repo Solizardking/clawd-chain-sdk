@@ -60,6 +60,40 @@
         "Quot.sound"
       ],
       "scope": "finite vector agreement and model audit; no universal implementation or executable refinement proof"
+    },
+    {
+      "kind": "cross-language-vectors",
+      "status": "tested",
+      "origin": "repository-ci",
+      "runId": 48870656577,
+      "jobId": 150285916272,
+      "revision": "43a1b13b8f9de97f077f2262c78004d18e7552d9",
+      "historicalSourceCommit": "331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5",
+      "modelTheoremsAudited": 83,
+      "test": "lean_model_agrees_with_rust",
+      "testsPassed": 1,
+      "testsFailed": 0,
+      "axiomAllowlist": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "scope": "finite vector agreement and model audit including representation invariants; no universal implementation or executable refinement proof"
+    },
+    {
+      "kind": "third-party-verifier-attempt",
+      "status": "incomplete",
+      "origin": "archived-provider-report",
+      "provider": "Harmonic Aristotle",
+      "runId": "53cc44c7-7633-49e4-a51f-e3577516e476",
+      "reportPath": "formal/aristotle-results/get_run.json",
+      "propertyResultsPath": "formal/aristotle-results/list_properties.json",
+      "solanaTarget": {
+        "proved": 0,
+        "refuted": 0,
+        "unresolved": 12
+      },
+      "scope": "Provider reports host-only proofs; no published new target proof artifacts. Solana target processing failed. Not independent approval or a proof of the historical ELF."
     }
   ],
   "gates": {
@@ -68,7 +102,7 @@
     "sbpfRefinement": "pending",
     "independentReview": "pending",
     "axiomImport": "merged-not-deployment-verified",
-    "hadesImport": "pending",
+    "hadesImport": "merged-not-deployment-verified",
     "onchainFormalAttestation": "pending"
   },
   "claims": {
