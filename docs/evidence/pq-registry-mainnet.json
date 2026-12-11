@@ -1,0 +1,36 @@
+{
+  "schema": "clawd-public-build-evidence-v1",
+  "classification": "OBSERVED",
+  "evidenceOrigin": "operator-supplied terminal output; not independently re-executed",
+  "observedAt": "2026-12-11T03:01:26Z",
+  "network": "solana-mainnet-beta",
+  "programId": "E47J9WGgbnTUE4fi5s9kfeq3cpgCGXV273itGNEA6weW",
+  "programData": "6t1r877ecxBE1aTwUoprFFiRDMNiqdkztDESeYigpiZT",
+  "deploymentSlot": 479201716,
+  "upgradeAuthority": "66oxw61i668T5Xmypagw4CuF9H28zQg1juznR73dLQE1",
+  "source": {
+    "repository": "https://github.com/Solizardking/clawd-chain-sdk",
+    "commit": "331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5",
+    "lockSha256": "a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9"
+  },
+  "build": {
+    "image": "solanafoundation/solana-verifiable-build@sha256:16053d845922e798ab1852d3fe222faf5a23eeb1db3a13d30b70d6b6e82184ae",
+    "platform": "linux/amd64",
+    "arch": "v3",
+    "requestedTools": "v1.54",
+    "locked": true
+  },
+  "reported": {
+    "sizeBytes": 77896,
+    "dockerSha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+    "deployedSha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+    "normalizedHash": "31b8fad6aeca3e1f93025203a8f6cfcd3978a9bee38ec89b65f229db2a2c9105",
+    "nativeNormalizedHash": "dcbbb5b5e17cd1ff0123dda16d7afe4ae5220aa7a15ee6644a5ac2eee7f44738",
+    "cmpEqual": true
+  },
+  "independentReproduction": false,
+  "officialAttestation": false,
+  "modelProofVerified": false,
+  "implementationCorrespondenceProved": false,
+  "executionAuthorized": false
+}
