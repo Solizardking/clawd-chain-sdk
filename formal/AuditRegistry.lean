@@ -79,3 +79,7 @@ import PqRegistry
 #print axioms PqRegistry.image_record_length
 #print axioms PqRegistry.image_read_canonical
 #print axioms PqRegistry.image_step_frame
+#print axioms PqRegistry.image_register_wf
+#print axioms PqRegistry.image_replace_wf
+#print axioms PqRegistry.image_step_preserves_wf
+#print axioms PqRegistry.image_step_readback
