@@ -1,0 +1,58 @@
+name: PQ historical sBPF static preflight
+on:
+  pull_request:
+    paths:
+      - 'formal/sbpf-preflight/**'
+      - '.github/workflows/pq-sbpf-static-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  historical-elf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: asymmetric-research/lean-svm
+          ref: 61170a60b7ce155b2c95f95a896d9043fab707d6
+          path: pinned-svm
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pq-registry-reproduction
+          run-id: 48706219776
+          github-token: ${{ github.token }}
+          path: historical
+      - name: Bind both historical artifacts to exact raw identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-svm rev-parse HEAD)" = 61170a60b7ce155b2c95f95a896d9043fab707d6
+          cd historical
+          echo 'b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c  clawd_pq_key_registry_program.so' | sha256sum -c -
+          echo 'b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c  deployed.so' | sha256sum -c -
+          cmp clawd_pq_key_registry_program.so deployed.so
+          test "$(wc -c < deployed.so)" -eq 77896
+      - name: Install exact Lean release used by upstream equivalence project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Run pinned modeled static loader and verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pinned-svm
+          lean --version
+          lake build SvmSpec
+          lake env lean --run "$GITHUB_WORKSPACE/formal/sbpf-preflight/CheckHistorical.lean" "$GITHUB_WORKSPACE/historical/deployed.so"
+          echo 'Historical artifact static preflight only. No semantic refinement or execution authorization.' >> "$GITHUB_STEP_SUMMARY"
