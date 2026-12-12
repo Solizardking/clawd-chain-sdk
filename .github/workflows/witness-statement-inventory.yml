@@ -1,0 +1,58 @@
+name: Witness pinned statement inventory
+on:
+  pull_request:
+    paths: ['.github/workflows/witness-statement-inventory.yml', 'research/lean-witness/statement_inventory.py', 'docs/evidence/witness-v1-*', 'docs/LEAN-WITNESS-REVIEW.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ece23f5e7091f4748aca459a566fe55c4236f6f1
+          path: pinned
+          persist-credentials: false
+      - name: Verify historical source inventory
+        run: |
+          set -euo pipefail
+          mkdir -p witness-evidence
+          cd pinned
+          test "$(git rev-parse HEAD)" = ece23f5e7091f4748aca459a566fe55c4236f6f1
+          git ls-files -z formal vectors | xargs -0 sha256sum > ../witness-evidence/source.sha256
+          echo '9c9e0cc59a9e89a53f5077204e9db97b95f428c37845001a64cae40dadf76610  ../witness-evidence/source.sha256' | sha256sum -c -
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Export exact pinned theorem types and audit
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          cd pinned/formal
+          lean --version | tee "$ROOT/witness-evidence/toolchain.txt"
+          grep -F '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9' "$ROOT/witness-evidence/toolchain.txt"
+          lake build 2>&1 | tee "$ROOT/witness-evidence/build.log"
+          lake env lean -DwarningAsError=true AuditRegistry.lean | tee "$ROOT/witness-evidence/axioms.log"
+          python3 audit-registry.py "$ROOT/witness-evidence/axioms.log" | tee "$ROOT/witness-evidence/audit.log"
+          grep -Fx 'Audited 91 theorem declarations; allowed axioms only.' "$ROOT/witness-evidence/audit.log"
+          python3 "$ROOT/research/lean-witness/statement_inventory.py" prepare AuditRegistry.lean "$ROOT/docs/evidence/witness-v1-declaration-index.json" WitnessStatements.lean
+          lake env lean -DwarningAsError=true WitnessStatements.lean | tee "$ROOT/witness-evidence/statements.txt"
+          python3 "$ROOT/research/lean-witness/statement_inventory.py" validate AuditRegistry.lean "$ROOT/docs/evidence/witness-v1-declaration-index.json" "$ROOT/witness-evidence/statements.txt"
+          cp "$ROOT/docs/evidence/witness-v1-assumptions.json" "$ROOT/witness-evidence/assumptions.json"
+          cp "$ROOT/docs/evidence/witness-v1-declaration-index.json" "$ROOT/witness-evidence/declaration-index.json"
+          cd "$ROOT/witness-evidence"
+          sha256sum source.sha256 toolchain.txt build.log axioms.log audit.log statements.txt assumptions.json declaration-index.json > evidence.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: witness-v1-statement-inventory
+          path: witness-evidence/
+          if-no-files-found: error
