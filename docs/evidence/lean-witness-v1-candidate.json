@@ -12,15 +12,25 @@
   "unauthorizedAxioms": 0,
   "providerReportedArchiveSha256": "9245a79917863f7e8736a6c63a25ec0554042910170ccf95e8318f4ab8cf2a2d",
   "archiveIndependentlyHashed": true,
-  "theoremManifestSha256": null,
+  "theoremManifestSha256": "27afde63361975558cdddee00c220530bd67f54e81b12f7ddb7ddc24f932833b",
   "sourceInventorySha256": "9c9e0cc59a9e89a53f5077204e9db97b95f428c37845001a64cae40dadf76610",
   "evidenceInventorySha256": "3b8a560fdd563d9ca3b46a19586dd8f16a9b4a8dedea0ae2ee875183be73b59e",
-  "assumptionsSha256": null,
+  "assumptionsSha256": "e5b4602e6577f8822d5c10e3034ffa478481dc6f4d593d96d36a1d97f06f1f4e",
   "reviewReportSha256": null,
   "signerId": null,
   "signatureHex": null,
   "executionAuthorized": false,
   "runtimeCertificate": false,
   "archiveReadbackRecord": "docs/evidence/lean-witness-v1-archive-readback.json",
-  "sourceFilesIndependentlyChecked": false
+  "sourceFilesIndependentlyChecked": false,
+  "statementReadbackRecord": "docs/evidence/lean-witness-v1-statement-readback.json",
+  "statementArtifact": {
+    "workflowRun": 48998236259,
+    "artifactId": 16627176332,
+    "archiveSha256": "d3d6fb96ceb2a144fc3d27d26efd1fcb49fa3dea50ab17b0cd41ab69170bc613",
+    "evidenceInventorySha256": "00091cb673ff965fde9e2a87039cd257a5ee51fedbf91bed83849346d1d575d3",
+    "theoremManifestSha256": "27afde63361975558cdddee00c220530bd67f54e81b12f7ddb7ddc24f932833b",
+    "assumptionsSha256": "e5b4602e6577f8822d5c10e3034ffa478481dc6f4d593d96d36a1d97f06f1f4e"
+  },
+  "candidateNote": "Statement and assumptions digests refer to the separate statement inventory artifact; original replay archive fields are historical. A conforming receipt must bind one reviewed evidence bundle; this candidate is not issuable."
 }
