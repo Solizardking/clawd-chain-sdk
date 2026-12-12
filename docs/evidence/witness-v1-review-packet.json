@@ -1,0 +1,38 @@
+{
+  "schema": "clawd.lean.witness.review-packet.v1",
+  "status": "AWAITING_INDEPENDENT_REVIEW",
+  "receiptDraft": {
+    "schema": "clawd.lean.witness.v1",
+    "scope": "LEAN_MODEL_AUDIT_ONLY",
+    "repository": "Solizardking/clawd-chain-sdk",
+    "sourceCommit": "ece23f5e7091f4748aca459a566fe55c4236f6f1",
+    "kernelVersion": "4.36.0",
+    "kernelCommit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "theoremManifestSha256": "27afde63361975558cdddee00c220530bd67f54e81b12f7ddb7ddc24f932833b",
+    "sourceInventorySha256": "9c9e0cc59a9e89a53f5077204e9db97b95f428c37845001a64cae40dadf76610",
+    "evidenceInventorySha256": "00091cb673ff965fde9e2a87039cd257a5ee51fedbf91bed83849346d1d575d3",
+    "archiveSha256": "d3d6fb96ceb2a144fc3d27d26efd1fcb49fa3dea50ab17b0cd41ab69170bc613",
+    "assumptionsSha256": "e5b4602e6577f8822d5c10e3034ffa478481dc6f4d593d96d36a1d97f06f1f4e",
+    "workflowRun": 48998236259,
+    "artifactId": 16627176332,
+    "declarations": 91,
+    "unauthorizedAxioms": 0,
+    "reviewReportSha256": null,
+    "signerId": null,
+    "issuedAt": null,
+    "expiresAt": null
+  },
+  "review": {
+    "independentReviewer": null,
+    "independenceConfirmed": false,
+    "sourceBytesReviewed": false,
+    "kernelReplayCompleted": false,
+    "statementTypesReviewed": false,
+    "assumptionsReviewed": false,
+    "reportApproved": false,
+    "publicKeyApproved": false
+  },
+  "signatureHex": null,
+  "executionAuthorized": false,
+  "runtimeCertificate": false
+}
