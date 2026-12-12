@@ -1,0 +1,19 @@
+{
+  "schema": "clawd.lean.witness.assumptions.v1",
+  "sourceCommit": "ece23f5e7091f4748aca459a566fe55c4236f6f1",
+  "scope": "LEAN_MODEL_AUDIT_ONLY",
+  "allowedAxioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "scopeLimitations": [
+    "Hand-written abstract registry and hybrid state models only",
+    "Finite cross-language vector agreement is not universal implementation correspondence",
+    "External cryptographic and runtime observations remain assumptions",
+    "No proof of actual persistent-state atomicity, concurrency, lifecycle or rollback",
+    "No validator transport, wallet authorization, deployment identity or production certificate",
+    "CI launcher, runner and compiler environment are trust assumptions; kernel checking is scoped to the pinned Lean version"
+  ],
+  "reviewStatus": "DRAFT_NOT_INDEPENDENTLY_REVIEWED"
+}
