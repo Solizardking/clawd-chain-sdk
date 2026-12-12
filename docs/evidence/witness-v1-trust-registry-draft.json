@@ -1,0 +1,6 @@
+{
+  "schema": "clawd.lean.witness.trust-registry-draft.v1",
+  "status": "EMPTY_NOT_ACTIVE",
+  "entries": [],
+  "note": "No approved reviewer identity or public key. This document is not an active trust registry and must not be loaded as one."
+}
