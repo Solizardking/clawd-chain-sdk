@@ -1,6 +1,7 @@
 [workspace]
 # `anchor/` is its own workspace (anchor-lang from crates.io); see anchor/README.md.
-exclude = ["anchor"]
+# `clawd-pq-registry-v1-compat/` is its own workspace: Solana PQ Key Registry v1 client, with PQ crates pinned exactly as the official solana-program/pq-key-registry pins them.
+exclude = ["anchor", "clawd-pq-registry-v1-compat"]
 members = [
     "clawd-chain-cluster",
     "clawd-pq-key-registry-interface",
