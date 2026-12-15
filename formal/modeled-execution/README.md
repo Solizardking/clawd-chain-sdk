@@ -1,0 +1,7 @@
+# P5.2a — modeled positive replacement correspondence
+
+Candidate, pending CI. P5.1 passed run 49625612764, job 152832443706, artifact 16919518580 (reported SHA-256 1381af84c736e6e2c113d94ad8fcb9c32f5ef9239b9d898e8c7646457b6da5ff). That test used the historical SDK identity, not the historical mainnet deployment identity.
+
+This workflow obtains the same archived 77,896-byte ELF, binds its raw SHA-256 and historical source, and uses one deterministic synthetic positive replacement. The pinned Rust reference produces the fixture and expected image. The historical Lean model evaluates the same fixture. The pinned asymmetric-research/lean-svm runtime then executes the exact ELF under a synthetic legacy-loader context, with synthetic clock and modeled signer flag. It must report success, matching record bytes and unchanged account owners, balances, executable flags and non-record data. A model gap or mismatch fails the gate. No real keys, RPC, live chain signing, broadcast or funds.
+
+This is finite modeled-execution evidence, not a kernel theorem about the executable. It does not establish live runtime feature configuration, upgradeable-loader deployment equivalence, PDA derivation correspondence in all cases, complete lifecycle coverage, or universal refinement. The historical harness address ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD remains distinct from the observed mainnet address E47J9WGgbnTUE4fi5s9kfeq3cpgCGXV273itGNEA6weW. The synthetic loader context is intentional and is not a deployment simulation. The 105 checked statement count is unchanged.

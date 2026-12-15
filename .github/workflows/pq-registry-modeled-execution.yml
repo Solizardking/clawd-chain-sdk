@@ -1,0 +1,101 @@
+name: PQ registry P5 Lean SVM positive replace correspondence
+on:
+  pull_request:
+    paths:
+      - 'formal/modeled-execution/**'
+      - '.github/workflows/pq-registry-modeled-execution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  modeled-replace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: historical
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: asymmetric-research/lean-svm
+          ref: 61170a60b7ce155b2c95f95a896d9043fab707d6
+          path: pinned-svm
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pq-registry-reproduction
+          run-id: 48706219776
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Bind historical source and exact ELF
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/fixture
+          test "$(git -C historical rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          test "$(git -C pinned-svm rev-parse HEAD)" = 61170a60b7ce155b2c95f95a896d9043fab707d6
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  historical/Cargo.lock' | sha256sum -c -
+          for f in archive/deployed.so archive/clawd_pq_key_registry_program.so; do
+            echo "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c  $f" | sha256sum -c -
+            test "$(wc -c < "$f")" -eq 77896
+          done
+          cmp archive/deployed.so archive/clawd_pq_key_registry_program.so
+          sha256sum archive/deployed.so historical/Cargo.lock formal/modeled-execution/* > evidence/input-hashes.txt
+          git -C historical rev-parse HEAD > evidence/historical-revision.txt
+          git -C pinned-svm rev-parse HEAD > evidence/svm-revision.txt
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Export deterministic synthetic Rust reference
+        run: |
+          set -euo pipefail
+          cd historical
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 --version | tee ../evidence/rust-version.txt
+          target=clawd-pq-key-registry-interface/tests/p52_export.rs
+          test ! -e "$target"
+          cp "$GITHUB_WORKSPACE/formal/modeled-execution/export.rs" "$target"
+          CLAWD_P52_FIXTURE="$GITHUB_WORKSPACE/evidence/fixture" cargo +1.97.1 test --locked -p clawd-pq-key-registry-interface --test p52_export -- --nocapture 2>&1 | tee ../evidence/rust-reference.log
+          grep -F 'SYNTHETIC REPLACE: historical reference fixture exported' ../evidence/rust-reference.log
+          rm "$target"
+          git diff --exit-code
+      - name: Evaluate historical Lean reference
+        run: |
+          set -euo pipefail
+          cd historical/formal
+          lean --version | tee "$GITHUB_WORKSPACE/evidence/lean-version.txt"
+          lake build PqRegistry.Model
+          lake env lean --run "$GITHUB_WORKSPACE/formal/modeled-execution/CheckReference.lean" "$GITHUB_WORKSPACE/evidence/fixture" 2>&1 | tee "$GITHUB_WORKSPACE/evidence/lean-reference.log"
+          grep -F 'PASS: Lean and Rust reference positive replace agree' "$GITHUB_WORKSPACE/evidence/lean-reference.log"
+      - name: Run exact ELF under pinned modeled runtime
+        run: |
+          set -euo pipefail
+          cd pinned-svm
+          lake build SvmSpec
+          lake env lean --run "$GITHUB_WORKSPACE/formal/modeled-execution/RunReplace.lean" "$GITHUB_WORKSPACE/archive/deployed.so" "$GITHUB_WORKSPACE/evidence/fixture" 2>&1 | tee "$GITHUB_WORKSPACE/evidence/svm.log"
+          grep -F 'PASS: exact ELF positive replace matches Lean and Rust reference images' "$GITHUB_WORKSPACE/evidence/svm.log"
+      - name: Seal successful finite observation
+        run: |
+          set -euo pipefail
+          sha256sum -c evidence/input-hashes.txt
+          cmp evidence/fixture/expected-record.bin evidence/fixture/lean-expected.bin
+          cmp evidence/fixture/expected-record.bin evidence/fixture/svm-observed.bin
+          cd evidence
+          sha256sum *.txt *.log fixture/*.bin > SHA256SUMS
+          echo 'One positive synthetic replacement in the historical SDK identity and modeled legacy-loader context. No live deployment equivalence, universal refinement, or authorization.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p52-modeled-positive-replace
+          path: evidence/
+          if-no-files-found: error
