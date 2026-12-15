@@ -1,0 +1,115 @@
+name: PQ registry P4 source-derived replace effect bridge
+on:
+  pull_request:
+    paths:
+      - 'formal/source-derived-replace/**'
+      - 'formal/PqRegistry/Scheme.lean'
+      - 'formal/PqRegistry/Record.lean'
+      - 'formal/PqRegistry/Model.lean'
+      - 'formal/PqRegistry/Instruction.lean'
+      - 'formal/PqRegistry/Bytes.lean'
+      - '.github/workflows/pq-registry-source-derived-replace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: historical
+          persist-credentials: false
+      - name: Verify source and model identity
+        run: |
+          set -euo pipefail
+          test "$(git -C historical rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  historical/Cargo.lock' | sha256sum -c -
+          cmp formal/PqRegistry/Scheme.lean historical/formal/PqRegistry/Scheme.lean
+          cmp formal/PqRegistry/Record.lean historical/formal/PqRegistry/Record.lean
+          cmp formal/PqRegistry/Model.lean historical/formal/PqRegistry/Model.lean
+          cmp formal/PqRegistry/Instruction.lean historical/formal/PqRegistry/Instruction.lean
+          cmp formal/PqRegistry/Bytes.lean historical/formal/PqRegistry/Bytes.lean
+          cmp formal/lean-toolchain historical/formal/lean-toolchain
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Check conditional successful replace effect bridge
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/p45c-replace-evidence"
+          mkdir "$evidence"
+          source="$GITHUB_WORKSPACE/historical/clawd-pq-key-registry-interface/src/processor.rs"
+          translator="$GITHUB_WORKSPACE/formal/source-derived-replace/translate.py"
+          python3 "$translator" "$source" "$evidence/Generated.lean"
+          sha256sum "$source" "$translator" > "$evidence/input-hashes.txt"
+          git -C historical rev-parse HEAD > "$evidence/historical-revision.txt"
+          cd historical/formal
+          lean --version | tee "$evidence/toolchain.txt"
+          lake build PqRegistry.Model
+          lake env lean -DwarningAsError=true "$evidence/Generated.lean" 2>&1 | tee "$evidence/kernel.log"
+          python3 - "$evidence/kernel.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          for theorem in ("replaceEffect_agrees", "updated_preserves_fields"):
+              name = "'SourceDerivedReplace." + theorem + "'"
+              lines = [line for line in Path(sys.argv[1]).read_text().splitlines() if line.startswith(name)]
+              assert len(lines) == 1, lines
+              if lines[0] == name + " does not depend on any axioms":
+                  axioms = set()
+              else:
+                  m = re.fullmatch(re.escape(name) + r" depends on axioms: \[(.*)\]", lines[0])
+                  assert m, lines[0]
+                  axioms = {x.strip() for x in m[1].split(",")}
+              assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, axioms
+              print(theorem, "approved axiom inventory", sorted(axioms))
+          PY
+      - name: Reject unsupported source and negative-control mathematical effect
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/p45c-replace-evidence"
+          source="$GITHUB_WORKSPACE/historical/clawd-pq-key-registry-interface/src/processor.rs"
+          translator="$GITHUB_WORKSPACE/formal/source-derived-replace/translate.py"
+          python3 - "$source" "$evidence" "$RUNNER_TEMP" <<'PY'
+          import sys
+          from pathlib import Path
+          s = Path(sys.argv[1]).read_text()
+          evidence, temp = Path(sys.argv[2]), Path(sys.argv[3])
+          token = "updated_slot: ctx.slot,\n                ..old.clone()"
+          assert s.count(token) == 1
+          (temp / "unsupported.rs").write_text(s.replace(token, token.replace("ctx.slot", "(ctx.slot)")))
+          g = (evidence / "Generated.lean").read_text()
+          token = "{ old with commitment := com, schemes := sch, updatedSlot := slot }"
+          assert g.count(token) == 1
+          (evidence / "Mutated.lean").write_text(g.replace(token, token.replace("updatedSlot := slot", "updatedSlot := slot + 1")))
+          PY
+          if python3 "$translator" "$RUNNER_TEMP/unsupported.rs" "$RUNNER_TEMP/Unsupported.lean" > "$evidence/unsupported.log" 2>&1; then
+            echo 'Unsupported syntax unexpectedly accepted'; exit 1
+          fi
+          grep -F 'unsupported replace branch' "$evidence/unsupported.log"
+          cd historical/formal
+          if lake env lean -DwarningAsError=true "$evidence/Mutated.lean" > "$evidence/mutation.log" 2>&1; then
+            echo 'Negative control unexpectedly proved'; exit 1
+          fi
+          cat "$evidence/mutation.log"
+          grep -Ei 'unsolved goals|type mismatch|failed' "$evidence/mutation.log"
+          git diff --exit-code
+          cd "$evidence"
+          sha256sum *.lean *.txt *.log > SHA256SUMS
+          echo 'Conditional abstract replace effect only. Trusted source recognition and effect lowering; no full Rust or sBPF semantics.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p45c-replace-effect-bridge
+          path: p45c-replace-evidence/
+          if-no-files-found: error
