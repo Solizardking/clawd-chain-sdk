@@ -1,0 +1,18 @@
+{
+  "schema": "clawd.lean.witness.assumptions.v1",
+  "sourceCommit": "7efb62a792f4429568ace34473f91f106f6bf667",
+  "scope": "LEAN_MODEL_AUDIT_ONLY",
+  "allowedAxioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "scopeLimitations": [
+    "Hand-written registry and hybrid models and abstract semantic bridge only",
+    "Semantic simulation composition is conditional on independently established source and target simulation relations; those relations are not instantiated for historical Rust or sBPF",
+    "Observation coverage is an obligation, not a proof of termination, raw parsing or runtime/resource completeness",
+    "Finite vector agreement and modeled static acceptance do not prove executable behavior",
+    "No independent reviewer approval, active signer registry, runtime certificate, native PQ authorization or on-chain attestation"
+  ],
+  "reviewStatus": "DRAFT_NOT_INDEPENDENTLY_REVIEWED"
+}
