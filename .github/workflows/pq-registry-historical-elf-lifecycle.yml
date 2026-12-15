@@ -1,0 +1,91 @@
+name: PQ registry P5 exact historical ELF local lifecycle
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pq-registry-historical-elf-lifecycle.yml'
+      - 'formal/historical-elf-lifecycle/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline-lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: historical
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pq-registry-reproduction
+          run-id: 48706219776
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Bind exact historical source and executable
+        run: |
+          set -euo pipefail
+          mkdir -p evidence historical/target/deploy
+          test "$(git -C historical rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  historical/Cargo.lock' | sha256sum -c -
+          for f in archive/deployed.so archive/clawd_pq_key_registry_program.so; do
+            echo "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c  $f" | sha256sum -c -
+            test "$(wc -c < "$f")" -eq 77896
+          done
+          cmp archive/deployed.so archive/clawd_pq_key_registry_program.so
+          so=historical/target/deploy/clawd_pq_key_registry_program.so
+          test ! -e "$so"
+          install -m 0444 archive/deployed.so "$so"
+          sha256sum "$so" historical/Cargo.lock historical/clawd-pq-key-registry-program/tests/litesvm.rs > evidence/input-hashes.txt
+          git -C historical rev-parse HEAD > evidence/historical-revision.txt
+          grep -F 'Address::from_str_const("ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD")' historical/clawd-pq-key-registry-interface/src/lib.rs
+      - name: Compile existing historical host test without rebuilding SBF
+        run: |
+          set -euo pipefail
+          cd historical
+          rustup toolchain install 1.97.1 --profile minimal
+          rustc +1.97.1 --version | tee ../evidence/rust-version.txt
+          cargo +1.97.1 --version | tee ../evidence/cargo-version.txt
+          cargo +1.97.1 test --locked -p clawd-pq-key-registry-program --test litesvm --no-run --message-format=json > ../evidence/cargo-build.jsonl
+          python3 - ../evidence/cargo-build.jsonl ../evidence/test-executable.txt <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = [json.loads(x) for x in Path(sys.argv[1]).read_text().splitlines()]
+          executables = [x["executable"] for x in rows
+                         if x.get("reason") == "compiler-artifact"
+                         and x.get("target", {}).get("name") == "litesvm"
+                         and x.get("target", {}).get("kind") == ["test"]
+                         and x.get("executable")]
+          assert len(executables) == 1, executables
+          exe = Path(executables[0]).resolve()
+          assert exe.is_relative_to(Path.cwd() / "target") and exe.is_file(), exe
+          Path(sys.argv[2]).write_text(str(exe) + "\n")
+          PY
+      - name: Run only existing synthetic lifecycle test in isolated network namespace
+        run: |
+          set -euo pipefail
+          so=historical/target/deploy/clawd_pq_key_registry_program.so
+          sha256sum -c evidence/input-hashes.txt
+          test_bin="$(cat evidence/test-executable.txt)"
+          sha256sum "$test_bin" > evidence/host-test.sha256
+          # Only this existing benign test executes. No production wallet,
+          # RPC endpoint, real transaction broadcast or SBF builder is used.
+          # Fail closed if network isolation cannot be established.
+          sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups -- "$test_bin" --exact lifecycle_matches_reference_model --nocapture --test-threads=1 2>&1 | tee evidence/lifecycle.log
+          grep -F 'test lifecycle_matches_reference_model ... ok' evidence/lifecycle.log
+          grep -F '1 passed; 0 failed' evidence/lifecycle.log
+          sha256sum -c evidence/input-hashes.txt
+          sha256sum -c evidence/host-test.sha256
+          cmp archive/deployed.so "$so"
+          git -C historical diff --exit-code
+          echo 'Exact historical ELF executed locally using historical SDK harness identity (ArWF...); not deployment-address equivalence, universal refinement or authorization.' >> "$GITHUB_STEP_SUMMARY"
+          cd evidence
+          sha256sum *.txt *.log *.jsonl host-test.sha256 > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p51-exact-historical-elf-local-lifecycle
+          path: evidence/
+          if-no-files-found: error
