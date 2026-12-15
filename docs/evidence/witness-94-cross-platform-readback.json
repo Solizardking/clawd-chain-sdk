@@ -1,0 +1,59 @@
+{
+  "schema": "clawd.lean.witness.cross-platform-readback.v1",
+  "status": "OPERATOR_MAC_REPLAY_ARCHIVE_VALIDATED",
+  "scope": "LEAN_MODEL_AUDIT_ONLY",
+  "sourceCommit": "7efb62a792f4429568ace34473f91f106f6bf667",
+  "kernelVersion": "4.36.0",
+  "kernelCommit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "linux": {
+    "workflowRun": 49439646624,
+    "artifactId": 16832612969,
+    "archiveSha256": "a849c8016714827e1082b687c85a5f26e35c918759b9b8b91941d84296a76888",
+    "platform": "x86_64-unknown-linux-gnu"
+  },
+  "mac": {
+    "origin": "operator-supplied-archive",
+    "platform": "arm64-apple-darwin24.6.0",
+    "archiveBytes": 12289,
+    "archiveSha256": "770cc8a145b9d6d5e53bc3dbeb99cb03ab683a7176273df11804e1d7fbefc696",
+    "evidenceInventorySha256": "e3b9f4f5e206498d3da584ea82ce75df2620ae86dc7c1a186f05fff27e4cf740",
+    "buildJobsReported": 45,
+    "memberChecksumsMatched": 9,
+    "memberChecksumsExpected": 9,
+    "ignoredAppleDoubleMetadataEntries": 2
+  },
+  "comparison": {
+    "sourceCommitMatches": true,
+    "sourceInventoryEntries": 22,
+    "sourceInventorySha256": "d24b89733653d31b47633e7caf407e3d45657fb78c8426009560dc7d8653ea37",
+    "renderedStatementsSha256": "d2090d2ea91805f9922534a47fa363d604de0c28aa1a27eeb5ab0dc86461dd64",
+    "renderedStatementsByteIdentical": true,
+    "orderedUniqueStatements": 94,
+    "axiomsLogSha256": "d896c00015dc57bd66a7baf4deb66ffb7070840b04a69a846b18166e5b118d58",
+    "axiomLogsByteIdentical": true,
+    "axiomDependencySetsMatched": 94,
+    "axiomAllowlist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "unauthorizedAxiomsInLogs": 0,
+    "assumptionsSha256": "a1dd2b72769ad61da9527998351ace9cbda5e4095ff20e79ba3744310c4f3599",
+    "declarationIndexSha256": "edc4e80c6cf523e0bcc0df4a13c2a6dc20f76df292930920ef8c49e8ec75216a",
+    "assumptionsAndDeclarationIndexByteIdentical": true,
+    "auditSummaryByteIdentical": true
+  },
+  "limitations": [
+    "Operator-supplied Mac archive verified for integrity and equality to pinned Linux evidence; no independent Mac execution or authenticated hardware provenance established by readback",
+    "Source inventory equality is not independent retrieval and verification of all source files",
+    "Rendered types are not canonical kernel expression serialization",
+    "Mac archive is corroborating evidence, not a replacement for the Linux archive bound in the existing Witness receipt",
+    "Raw operator logs and AppleDouble metadata are not published in this change"
+  ],
+  "independentReviewApproved": false,
+  "universalRustCorrespondenceProved": false,
+  "sbpfSemanticRefinementProved": false,
+  "executionAuthorized": false,
+  "runtimeCertificate": false,
+  "onchainAttestation": false
+}
