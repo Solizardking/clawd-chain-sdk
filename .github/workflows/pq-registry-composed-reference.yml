@@ -1,0 +1,134 @@
+name: PQ registry P4 composed reference effect bridge
+on:
+  pull_request:
+    paths:
+      - 'formal/composed-reference/**'
+      - 'formal/source-derived-register/**'
+      - 'formal/source-derived-replace/**'
+      - 'formal/source-derived-remove/**'
+      - 'formal/PqRegistry/Scheme.lean'
+      - 'formal/PqRegistry/Record.lean'
+      - 'formal/PqRegistry/Model.lean'
+      - 'formal/PqRegistry/Instruction.lean'
+      - 'formal/PqRegistry/Bytes.lean'
+      - '.github/workflows/pq-registry-composed-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: historical
+          persist-credentials: false
+      - name: Verify source and model identity
+        run: |
+          set -euo pipefail
+          test "$(git -C historical rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  historical/Cargo.lock' | sha256sum -c -
+          cmp formal/PqRegistry/Scheme.lean historical/formal/PqRegistry/Scheme.lean
+          cmp formal/PqRegistry/Record.lean historical/formal/PqRegistry/Record.lean
+          cmp formal/PqRegistry/Model.lean historical/formal/PqRegistry/Model.lean
+          cmp formal/PqRegistry/Instruction.lean historical/formal/PqRegistry/Instruction.lean
+          cmp formal/PqRegistry/Bytes.lean historical/formal/PqRegistry/Bytes.lean
+          cmp formal/lean-toolchain historical/formal/lean-toolchain
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Regenerate and compose three historical reference effect bridges
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/p46-evidence"
+          mkdir "$evidence"
+          source="$GITHUB_WORKSPACE/historical/clawd-pq-key-registry-interface/src/processor.rs"
+          for branch in register replace remove; do
+            translator="$GITHUB_WORKSPACE/formal/source-derived-$branch/translate.py"
+            python3 "$translator" "$source" "$evidence/$branch.lean"
+            sha256sum "$translator" >> "$evidence/input-hashes.txt"
+          done
+          sha256sum "$source" "$GITHUB_WORKSPACE/formal/composed-reference/Compose.lean" >> "$evidence/input-hashes.txt"
+          git -C historical rev-parse HEAD > "$evidence/historical-revision.txt"
+          python3 - "$evidence" "$GITHUB_WORKSPACE/formal/composed-reference/Compose.lean" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          parts = ["import PqRegistry.Model\n"]
+          for branch in ("register", "replace", "remove"):
+              lines = (p / (branch + ".lean")).read_text().splitlines()
+              assert lines[0] == "import PqRegistry.Model"
+              parts.append("\n".join(lines[1:]) + "\n")
+          parts.append(Path(sys.argv[2]).read_text())
+          (p / "Composed.lean").write_text("\n".join(parts))
+          PY
+          cd historical/formal
+          lean --version | tee "$evidence/toolchain.txt"
+          lake build PqRegistry.Model
+          lake env lean -DwarningAsError=true "$evidence/Composed.lean" 2>&1 | tee "$evidence/kernel.log"
+          python3 - "$evidence/kernel.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = {
+              "SourceDerivedRegister.registerEffect_agrees": {"propext"},
+              "SourceDerivedReplace.replaceEffect_agrees": {"propext"},
+              "SourceDerivedReplace.updated_preserves_fields": set(),
+              "SourceDerivedRemove.removeEffect_agrees": {"propext"},
+              "SourceDerivedRemove.closed_conserves_pair": {"propext"},
+              "ComposedReference.successful_dispatch_agrees": {"propext", "Classical.choice", "Quot.sound"},
+          }
+          log = Path(sys.argv[1]).read_text()
+          reports = [line for line in log.splitlines() if "depends on axioms:" in line or "does not depend on any axioms" in line]
+          assert len(reports) == len(expected), reports
+          for theorem, allowed in expected.items():
+              name = "'" + theorem + "'"
+              lines = [line for line in reports if line.startswith(name)]
+              assert len(lines) == 1, lines
+              if lines[0] == name + " does not depend on any axioms":
+                  axioms = set()
+              else:
+                  m = re.fullmatch(re.escape(name) + r" depends on axioms: \[(.*)\]", lines[0])
+                  assert m, lines[0]
+                  axioms = {x.strip() for x in m[1].split(",")}
+              assert axioms <= allowed, (theorem, axioms - allowed)
+              print(theorem, "approved axiom inventory", sorted(axioms))
+          PY
+      - name: Negative control of composed mathematical projection
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/p46-evidence"
+          python3 - "$evidence" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          g = (p / "Composed.lean").read_text()
+          token = "(SourceDerivedReplace.rustUpdated old com sch env.slot)"
+          assert g.count(token) == 1
+          (p / "Mutated.lean").write_text(g.replace(token, "(SourceDerivedReplace.rustUpdated old com sch (env.slot + 1))"))
+          PY
+          cd historical/formal
+          if lake env lean -DwarningAsError=true "$evidence/Mutated.lean" > "$evidence/mutation.log" 2>&1; then
+            echo 'Negative control unexpectedly proved'; exit 1
+          fi
+          cat "$evidence/mutation.log"
+          grep -Ei 'unsolved goals|type mismatch|failed' "$evidence/mutation.log"
+          git diff --exit-code
+          cd "$evidence"
+          sha256sum *.lean *.txt *.log > SHA256SUMS
+          echo 'Six statements in composed replay: five previously checked effect statements plus one conditional successful dispatch theorem. Trusted adapters and explicit premises remain; no full Rust or sBPF operational correspondence.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p46-composed-reference-effects
+          path: p46-evidence/
+          if-no-files-found: error
