@@ -51,7 +51,12 @@ jobs:
           cd historical/formal
           lean --version | tee "$GITHUB_WORKSPACE/p4-evidence/lean-version.txt"
           lake build
-          lake env lean --run "$GITHUB_WORKSPACE/formal/lifecycle-domain/Emit.lean" > "$GITHUB_WORKSPACE/p4-evidence/lifecycle-domain.txt"
+          if ! lake env lean --run "$GITHUB_WORKSPACE/formal/lifecycle-domain/Emit.lean" > "$GITHUB_WORKSPACE/p4-evidence/lifecycle-domain.txt" 2> "$GITHUB_WORKSPACE/p4-evidence/lean-diagnostics.log"; then
+            cat "$GITHUB_WORKSPACE/p4-evidence/lean-diagnostics.log" >&2
+            head -n 30 "$GITHUB_WORKSPACE/p4-evidence/lifecycle-domain.txt" >&2
+            exit 1
+          fi
+          test ! -s "$GITHUB_WORKSPACE/p4-evidence/lean-diagnostics.log" || cat "$GITHUB_WORKSPACE/p4-evidence/lean-diagnostics.log" >&2
           test "$(wc -l < "$GITHUB_WORKSPACE/p4-evidence/lifecycle-domain.txt")" -eq 60
       - name: Compare against unchanged historical Rust
         run: |
