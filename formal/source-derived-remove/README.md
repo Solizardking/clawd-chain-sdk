@@ -1,0 +1,7 @@
+# P4.5c.3 — successful reference remove effect bridge
+
+Candidate pending CI. Recognizes the reviewed successful remove branch of the historical Rust pure reference processor at 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5. The reference effect reports the full record balance as the refund. Its separate mathematical interpretation deletes the record and models the balance change. Two candidate Lean theorems address conditional agreement with stepRemove and conservation of the two distinct accounts' abstract balances.
+
+Premises: existing record, matching authority and writable authority; the conservation theorem also assumes distinct accounts. Trusted assumptions: source recognition and effect lowering, record interpretation, account correspondence and mathematical balance semantics. Nat arithmetic does not establish u64 overflow behavior. The reference Rust processor returns an effect rather than performing actual account mutations. No claim of executable refinement, actual transfer correctness, complete Rust semantics, error-path equivalence or production authorization.
+
+P4.5c.2 passed job 152818385872, run 49621671229; artifact 16916429904, reported SHA-256 725c54ecc8c874a0d2955b28a217d514e1d074ef240af5aff5ccb106ad8d90d7. Replace effect agreement depends on propext only; field preservation has no axioms. Negative controls were rejected. New statements remain separate from Witness 94.
