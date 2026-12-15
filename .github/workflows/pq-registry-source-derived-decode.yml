@@ -55,21 +55,27 @@ jobs:
           lean --version | tee "$evidence/toolchain.txt"
           lake build PqRegistry.Record
           lake env lean -DwarningAsError=true "$evidence/Generated.lean" 2>&1 | tee "$evidence/kernel.log"
-          grep -F "'SourceDerivedDecode.decodeImage_agrees' does not depend on any axioms" "$evidence/kernel.log"
           python3 - "$evidence/kernel.log" <<'PY'
           import re, sys
           from pathlib import Path
           log = Path(sys.argv[1]).read_text()
-          name = "'SourceDerivedDecode.schemeRange_bounds'"
-          lines = [line for line in log.splitlines() if line.startswith(name)]
-          assert len(lines) == 1, lines
-          line = lines[0]
-          if line != name + " does not depend on any axioms":
-              match = re.fullmatch(re.escape(name) + r" depends on axioms: \[(.*)\]", line)
-              assert match, line
-              axioms = {x.strip() for x in match[1].split(",")}
-              assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, axioms
-          print("Scheme range arithmetic axiom inventory accepted.")
+          expected = {
+              "SourceDerivedDecode.decodeImage_agrees": {"propext"},
+              "SourceDerivedDecode.schemeRange_bounds": {"propext", "Classical.choice", "Quot.sound"},
+          }
+          for theorem, allowed in expected.items():
+              name = "'" + theorem + "'"
+              lines = [line for line in log.splitlines() if line.startswith(name)]
+              assert len(lines) == 1, (name, lines)
+              line = lines[0]
+              if line == name + " does not depend on any axioms":
+                  axioms = set()
+              else:
+                  match = re.fullmatch(re.escape(name) + r" depends on axioms: \[(.*)\]", line)
+                  assert match, line
+                  axioms = {x.strip() for x in match[1].split(",")}
+              assert axioms <= allowed, (name, axioms - allowed)
+              print(f"{theorem}: approved axiom inventory {sorted(axioms)}")
           PY
       - name: Reject unsupported syntax and require version negative control
         run: |
