@@ -1,0 +1,73 @@
+name: PQ registry P4 record serialization
+on:
+  pull_request:
+    paths:
+      - 'formal/record-domain/**'
+      - 'formal/PqRegistry/Scheme.lean'
+      - 'formal/PqRegistry/Record.lean'
+      - 'formal/PqRegistry/Bytes.lean'
+      - '.github/workflows/pq-registry-record-domain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          path: historical
+          persist-credentials: false
+      - name: Verify pinned inputs
+        run: |
+          set -euo pipefail
+          test "$(git -C historical rev-parse HEAD)" = 331d7abcd7bf9e1d4a69c72bf61da0ef373bb1d5
+          echo 'a07d14ccf86227322553d909a2bc6e687444c760de21c051bb1c2afe4f690cc9  historical/Cargo.lock' | sha256sum -c -
+          cmp formal/PqRegistry/Scheme.lean historical/formal/PqRegistry/Scheme.lean
+          cmp formal/PqRegistry/Record.lean historical/formal/PqRegistry/Record.lean
+          cmp formal/PqRegistry/Bytes.lean historical/formal/PqRegistry/Bytes.lean
+          cmp formal/lean-toolchain historical/formal/lean-toolchain
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Evaluate historical Lean model on synthetic valid records
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/p4-evidence"
+          cd historical/formal
+          lean --version | tee "$GITHUB_WORKSPACE/p4-evidence/lean-version.txt"
+          lake build
+          lake env lean --run "$GITHUB_WORKSPACE/formal/record-domain/Emit.lean" > "$GITHUB_WORKSPACE/p4-evidence/record-domain.txt"
+          test "$(wc -l < "$GITHUB_WORKSPACE/p4-evidence/record-domain.txt")" -eq 5145
+      - name: Compare against unchanged historical Rust
+        run: |
+          set -euo pipefail
+          cd historical
+          rustc --version | tee "$GITHUB_WORKSPACE/p4-evidence/rust-version.txt"
+          target=clawd-pq-key-registry-interface/tests/p4_record_domain.rs
+          test ! -e "$target"
+          cp "$GITHUB_WORKSPACE/formal/record-domain/compare.rs" "$target"
+          CLAWD_RECORD_DOMAIN="$GITHUB_WORKSPACE/p4-evidence/record-domain.txt" cargo test --locked -p clawd-pq-key-registry-interface --test p4_record_domain -- --nocapture 2>&1 | tee "$GITHUB_WORKSPACE/p4-evidence/comparison.log"
+          grep -F 'RECORD SERIALIZATION: 5145/5145 synthetic records matched' "$GITHUB_WORKSPACE/p4-evidence/comparison.log"
+          rm "$target"
+          git diff --exit-code
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/p4-evidence/historical-revision.txt"
+          cd "$GITHUB_WORKSPACE/p4-evidence"
+          sha256sum *.txt *.log > SHA256SUMS
+          echo 'Finite synthetic record serialization comparison only. No machine-checked Rust semantics translation, full registry correspondence, sBPF refinement, or authorization.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: p4-record-serialization
+          path: p4-evidence/
+          if-no-files-found: error
