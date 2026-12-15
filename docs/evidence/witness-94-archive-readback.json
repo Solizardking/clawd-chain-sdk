@@ -1,0 +1,43 @@
+{
+  "schema": "clawd.lean.witness.archive-readback.v1",
+  "status": "ARCHIVE_INTEGRITY_VERIFIED_REVIEW_PENDING",
+  "scope": "LEAN_MODEL_AUDIT_ONLY",
+  "repository": "Solizardking/clawd-chain-sdk",
+  "sourceCommit": "7efb62a792f4429568ace34473f91f106f6bf667",
+  "workflowRun": 49439646624,
+  "jobId": 152185476468,
+  "artifactId": 16832612969,
+  "archiveBytes": 12790,
+  "archiveSha256": "a849c8016714827e1082b687c85a5f26e35c918759b9b8b91941d84296a76888",
+  "sourceInventorySha256": "d24b89733653d31b47633e7caf407e3d45657fb78c8426009560dc7d8653ea37",
+  "evidenceInventorySha256": "a6dfdcaae688a31eee71173cb3786420fd603f59003fb549597a27b983cebadc",
+  "renderedStatementsSha256": "d2090d2ea91805f9922534a47fa363d604de0c28aa1a27eeb5ab0dc86461dd64",
+  "declarationIndexSha256": "edc4e80c6cf523e0bcc0df4a13c2a6dc20f76df292930920ef8c49e8ec75216a",
+  "assumptionsSha256": "a1dd2b72769ad61da9527998351ace9cbda5e4095ff20e79ba3744310c4f3599",
+  "kernelVersion": "4.36.0",
+  "kernelCommit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "checks": {
+    "archiveDigestMatchesGitHub": true,
+    "uniqueArchiveMembers": 10,
+    "memberChecksumsPassed": 9,
+    "orderedStatementBlocks": 94,
+    "ciAuditedDeclarations": 94,
+    "ciUnauthorizedAxioms": 0
+  },
+  "limitations": [
+    "Archive readback verified hashes and statement order; no independent kernel replay was performed during readback",
+    "Rendered statements are not canonical kernel expression serialization",
+    "Existing 91-declaration reviewer packet remains separate",
+    "No universal Rust correspondence or sBPF behavioral refinement established"
+  ],
+  "review": {
+    "independentReviewer": null,
+    "reportSha256": null,
+    "approvedPublicKey": null,
+    "signature": null,
+    "approved": false
+  },
+  "executionAuthorized": false,
+  "runtimeCertificate": false,
+  "onchainAttestation": false
+}
