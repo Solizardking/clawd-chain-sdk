@@ -1,0 +1,65 @@
+name: Witness 94-declaration statement inventory
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/witness-94-statement-inventory.yml'
+      - 'research/lean-witness/statement_inventory_94.py'
+      - 'docs/evidence/witness-94-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7efb62a792f4429568ace34473f91f106f6bf667
+          path: pinned
+          persist-credentials: false
+      - name: Record pinned source identity and inventory
+        run: |
+          set -euo pipefail
+          mkdir -p witness94
+          cd pinned
+          test "$(git rev-parse HEAD)" = 7efb62a792f4429568ace34473f91f106f6bf667
+          git rev-parse HEAD > ../witness94/source-commit.txt
+          git ls-files -z formal/PqRegistry formal/PqRegistry.lean formal/AuditRegistry.lean formal/audit-registry.py formal/lean-toolchain formal/lakefile.toml formal/lake-manifest.json formal/Conformance.lean vectors | xargs -0 sha256sum > ../witness94/source.sha256
+          test -s ../witness94/source.sha256
+          git diff --exit-code
+      - name: Install pinned Lean release
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Replay and export pinned 94 statements
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          cd pinned/formal
+          lean --version | tee "$ROOT/witness94/toolchain.txt"
+          grep -F '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9' "$ROOT/witness94/toolchain.txt"
+          lake build 2>&1 | tee "$ROOT/witness94/build.log"
+          lake env lean -DwarningAsError=true AuditRegistry.lean | tee "$ROOT/witness94/axioms.log"
+          python3 audit-registry.py "$ROOT/witness94/axioms.log" | tee "$ROOT/witness94/audit.log"
+          grep -Fx 'Audited 94 theorem declarations; allowed axioms only.' "$ROOT/witness94/audit.log"
+          python3 "$ROOT/research/lean-witness/statement_inventory_94.py" prepare AuditRegistry.lean "$ROOT/docs/evidence/witness-94-declaration-index.json" Witness94Statements.lean
+          lake env lean -DwarningAsError=true Witness94Statements.lean | tee "$ROOT/witness94/statements.txt"
+          python3 "$ROOT/research/lean-witness/statement_inventory_94.py" validate AuditRegistry.lean "$ROOT/docs/evidence/witness-94-declaration-index.json" "$ROOT/witness94/statements.txt"
+          cp "$ROOT/docs/evidence/witness-94-assumptions.json" "$ROOT/witness94/assumptions.json"
+          cp "$ROOT/docs/evidence/witness-94-declaration-index.json" "$ROOT/witness94/declaration-index.json"
+          cd "$ROOT/witness94"
+          sha256sum source-commit.txt source.sha256 toolchain.txt build.log axioms.log audit.log statements.txt assumptions.json declaration-index.json > evidence.sha256
+          sha256sum -c evidence.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: witness-94-statement-inventory
+          path: witness94/
+          if-no-files-found: error
