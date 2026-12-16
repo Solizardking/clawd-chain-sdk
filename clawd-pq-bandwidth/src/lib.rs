@@ -3,8 +3,9 @@
 //! A small, reproducible model of how post-quantum (PQ) signatures change
 //! the number of shreds in a Solana-style block and the shred bandwidth a
 //! validator sees, and how much Clawd's Bunker Mode design reduces that
-//! growth. It is arithmetic over stated parameters, not a measurement.
-//! Every constant below says where it comes from; anything that is an
+//! growth. The block inputs come from a sample of 480 Solana mainnet
+//! blocks (see [`measured`]); everything else is arithmetic over stated
+//! parameters. Every constant says where it comes from; anything that is an
 //! assumption says so.
 //!
 //! Run `cargo run -p clawd-pq-bandwidth` to print the tables used in
@@ -50,9 +51,14 @@ pub mod agave {
     pub const MAX_DATA_SHREDS_PER_SLOT: u64 = 32_768;
 }
 
-/// Target slot time in milliseconds (400 ms, the commonly cited Solana
-/// target; real slot times vary).
-pub const SLOT_MS: u64 = 400;
+/// Target slot time in milliseconds. Solana cut slot times from 400 ms to
+/// 200 ms in stages that completed in October 2026
+/// (<https://solana.com/upgrades/alpenglow>). The mainnet sample in
+/// [`measured`] averaged about 217 ms per slot.
+pub const SLOT_MS: u64 = 200;
+
+/// The earlier 400 ms target. The user's third-party figures match it.
+pub const LEGACY_SLOT_MS: u64 = 400;
 
 /// Figures supplied by the user from a third-party post. Not verified here.
 pub mod user_figures {
@@ -72,12 +78,64 @@ pub mod user_figures {
     pub const SHRED_LIMIT_MBPS: f64 = 1_450.0;
 }
 
-/// ASSUMPTION: signatures per block that get a PQ signature in the
-/// all-PQ scenarios. 508 is fitted, not measured: it is the count that
-/// reproduces both of the user's figures (685 to ~2,600 for ML-DSA-44 with
-/// inline keys, and to ~4,800 for SLH-DSA-128s) under the replacement
-/// model below. Measure it from real blocks before relying on it.
+/// Superseded by [`measured`]. 508 is the signature count that reproduces
+/// both of the user's figures (685 to ~2,600 for ML-DSA-44 with inline
+/// keys, and to ~4,800 for SLH-DSA-128s) under the replacement model. Kept
+/// so the user's figures stay reproducible.
 pub const FITTED_SIGNATURES_PER_BLOCK: u64 = 508;
+
+/// Measured from Solana mainnet blocks: 480 finalized blocks fetched with
+/// read-only `getBlock` calls to the public endpoint
+/// `api.mainnet-beta.solana.com`, slots 482,333,888 to 482,351,731
+/// (block times 2026-12-16 20:16:36 to 21:21:09 UTC), about one block every
+/// 37 slots. Raw per-block numbers:
+/// `docs/evidence/pq-bandwidth-mainnet-sample-20261216.csv`.
+///
+/// Signatures are counted exactly from the serialized transactions. Data
+/// shreds are an ESTIMATE: no public RPC returns shreds per block, so this
+/// takes the serialized transaction bytes, adds 48 bytes of entry overhead
+/// per transaction (as if every entry held one transaction; the upper
+/// bound), divides by the 963-byte data shred body and rounds up. It
+/// ignores FEC-set padding, so real counts can be higher. The sampled blocks
+/// contained no vote transactions (votes left blocks with Alpenglow), so
+/// "all" and "non-vote" figures are identical.
+pub mod measured {
+    /// Blocks in the sample.
+    pub const SAMPLE_BLOCKS: u64 = 480;
+    /// First sampled slot.
+    pub const FIRST_SLOT: u64 = 482_333_888;
+    /// Last sampled slot.
+    pub const LAST_SLOT: u64 = 482_351_731;
+    /// Median estimated data shreds per block.
+    pub const MEDIAN_DATA_SHREDS: u64 = 552;
+    /// 90th percentile estimated data shreds per block (rounded up).
+    pub const P90_DATA_SHREDS: u64 = 1_035;
+    /// Largest estimated data shreds per block in the sample.
+    pub const MAX_DATA_SHREDS: u64 = 2_018;
+    /// Median signatures per block (all transactions; none were votes).
+    pub const MEDIAN_SIGNATURES: u64 = 490;
+    /// 90th percentile signatures per block (rounded up).
+    pub const P90_SIGNATURES: u64 = 728;
+    /// Largest signatures per block in the sample.
+    pub const MAX_SIGNATURES: u64 = 4_078;
+    /// Average milliseconds per slot across the sample (block times have
+    /// one-second resolution).
+    pub const MS_PER_SLOT: u64 = 217;
+}
+
+/// Bytes an Agave ledger entry adds around its transactions: `num_hashes`
+/// u64, a 32-byte hash and a u64 transaction count.
+pub const ENTRY_OVERHEAD_BYTES: u64 = 48;
+
+/// Estimated data shreds for a block of `tx_count` transactions totalling
+/// `tx_bytes` serialized bytes, packed `txs_per_entry` to an entry, without
+/// FEC-set padding. This is how [`measured`] was computed (with
+/// `txs_per_entry = 1`).
+pub fn estimate_data_shreds(tx_bytes: u64, tx_count: u64, txs_per_entry: u64) -> u64 {
+    let entries = div_ceil(tx_count, txs_per_entry.max(1));
+    let bytes = tx_bytes.saturating_add(entries.saturating_mul(ENTRY_OVERHEAD_BYTES));
+    div_ceil(bytes, agave::DATA_SHRED_BODY_BYTES)
+}
 
 /// A signature scheme's encoded sizes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -207,24 +265,53 @@ pub fn extra_bytes_per_signature(scheme: Scheme, carriage: Carriage) -> u64 {
 /// Block-level inputs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BlockParams {
-    /// Data shreds in today's average block (user figure: 685).
+    /// Data shreds in a block today without PQ signatures.
     pub baseline_data_shreds: u64,
-    /// Signatures per block eligible for PQ (assumption: 508, fitted).
+    /// Signatures per block eligible for PQ.
     pub signatures_per_block: u64,
     /// Ledger-entry bytes per data shred (Agave: 963).
     pub data_body_bytes: u64,
-    /// Slot time in ms (400).
+    /// Slot time in ms.
     pub slot_ms: u64,
 }
 
-impl Default for BlockParams {
-    fn default() -> Self {
+impl BlockParams {
+    /// Median mainnet block from [`measured`], 200 ms slots.
+    pub const fn measured_median() -> Self {
+        Self {
+            baseline_data_shreds: measured::MEDIAN_DATA_SHREDS,
+            signatures_per_block: measured::MEDIAN_SIGNATURES,
+            data_body_bytes: agave::DATA_SHRED_BODY_BYTES,
+            slot_ms: SLOT_MS,
+        }
+    }
+
+    /// 90th percentile mainnet block from [`measured`], 200 ms slots.
+    pub const fn measured_p90() -> Self {
+        Self {
+            baseline_data_shreds: measured::P90_DATA_SHREDS,
+            signatures_per_block: measured::P90_SIGNATURES,
+            data_body_bytes: agave::DATA_SHRED_BODY_BYTES,
+            slot_ms: SLOT_MS,
+        }
+    }
+
+    /// The user's third-party figures: 685 shreds, 508 fitted signatures,
+    /// 400 ms slots.
+    pub const fn user_figures() -> Self {
         Self {
             baseline_data_shreds: user_figures::BASELINE_SHREDS,
             signatures_per_block: FITTED_SIGNATURES_PER_BLOCK,
             data_body_bytes: agave::DATA_SHRED_BODY_BYTES,
-            slot_ms: SLOT_MS,
+            slot_ms: LEGACY_SLOT_MS,
         }
+    }
+}
+
+impl Default for BlockParams {
+    /// [`Self::measured_median`].
+    fn default() -> Self {
+        Self::measured_median()
     }
 }
 
@@ -356,7 +443,46 @@ mod tests {
     use super::*;
 
     fn p() -> BlockParams {
-        BlockParams::default()
+        BlockParams::user_figures()
+    }
+
+    #[test]
+    fn default_is_measured_median() {
+        let d = BlockParams::default();
+        assert_eq!(d, BlockParams::measured_median());
+        assert_eq!(d.baseline_data_shreds, 552);
+        assert_eq!(d.signatures_per_block, 490);
+        assert_eq!(d.slot_ms, 200);
+        let p90 = BlockParams::measured_p90();
+        assert_eq!(
+            (p90.baseline_data_shreds, p90.signatures_per_block),
+            (1035, 728)
+        );
+    }
+
+    #[test]
+    fn entry_estimator() {
+        assert_eq!(estimate_data_shreds(963, 0, 1), 1);
+        assert_eq!(estimate_data_shreds(963 - 48, 1, 1), 1);
+        assert_eq!(estimate_data_shreds(963 - 47, 1, 1), 2);
+        assert_eq!(estimate_data_shreds(10_000, 64, 64), 11);
+        assert_eq!(
+            estimate_data_shreds(10_000, 64, 0),
+            estimate_data_shreds(10_000, 64, 1)
+        );
+    }
+
+    #[test]
+    fn measured_median_scenarios() {
+        let m = BlockParams::measured_median();
+        let b = baseline(&m);
+        // 552 * 2431 B * 8 / 0.2 s = 53.68 Mbps.
+        assert!((b.ingress_mbps - 53.6765).abs() < 0.001);
+        let slh = estimate(&m, SLH_DSA_128S, Carriage::ReplaceInlineKey, FULL_BPS);
+        assert_eq!(slh.extra_bytes, 490 * 7792);
+        let ten = estimate(&m, FALCON_512, Carriage::HybridKeyRef, 1000);
+        assert_eq!(ten.extra_bytes, 34_398);
+        assert_eq!(ten.data_shreds, 552 + 36);
     }
 
     #[test]
@@ -429,7 +555,7 @@ mod tests {
             ),
             (user_figures::SHRED_LIMIT_MBPS, user_figures::SHRED_LIMIT),
         ] {
-            let b = implied_bytes_per_shred(mbps, shreds, SLOT_MS);
+            let b = implied_bytes_per_shred(mbps, shreds, LEGACY_SLOT_MS);
             assert!((4300.0..4500.0).contains(&b), "{b}");
         }
     }
@@ -496,7 +622,7 @@ mod tests {
 
     #[test]
     fn shred_caps() {
-        let user_cap = estimate_for_shreds(user_figures::SHRED_LIMIT, 0, SLOT_MS);
+        let user_cap = estimate_for_shreds(user_figures::SHRED_LIMIT, 0, LEGACY_SLOT_MS);
         assert!((user_cap.ingress_mbps - 796.59).abs() < 0.01);
         assert!(!user_cap.exceeds_agave_cap);
         let agave_cap = estimate_for_shreds(agave::MAX_DATA_SHREDS_PER_SLOT, 0, SLOT_MS);
