@@ -23,9 +23,14 @@
 //!
 //! Keys are derived from an existing Ed25519 32-byte seed (see [`derive`]),
 //! so one backup restores every scheme's keys.
+//!
+//! [`bunker`] defines a research envelope for Bunker operations that
+//! references keys by their 32-byte registry leaf hash to keep PQ bytes off
+//! the shred path (see `docs/PQ-BANDWIDTH.md`).
 
 #![forbid(unsafe_code)]
 
+pub mod bunker;
 pub mod derive;
 mod keypair;
 

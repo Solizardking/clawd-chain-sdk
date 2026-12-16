@@ -898,6 +898,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "clawd-pq-bandwidth"
+version = "0.1.0"
+dependencies = [
+ "clawd-pq-key-registry-interface",
+]
+
+[[package]]
 name = "clawd-pq-key-registry-interface"
 version = "0.1.0"
 dependencies = [

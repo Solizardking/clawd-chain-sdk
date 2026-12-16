@@ -1,0 +1,19 @@
+[package]
+name = "clawd-pq-bandwidth"
+description = "RESEARCH, UNAUDITED: reproducible shred and bandwidth model for post-quantum signatures on Solana-style blocks, and for Clawd Bunker Mode."
+version = "0.1.0"
+authors = ["Clawd Chain developers"]
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[[bin]]
+name = "pq-bandwidth"
+path = "src/main.rs"
+
+[dev-dependencies]
+clawd-pq-key-registry-interface = { path = "../clawd-pq-key-registry-interface" }
+
+[lints]
+workspace = true
