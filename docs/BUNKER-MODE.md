@@ -48,10 +48,11 @@ not deployed; it does not solve PQ bandwidth for Solana):
 - An optional 68-byte out-of-band envelope that carries only a hash of the
   signature. This moves trust to whoever fetches and checks it.
 
-A reproducible model (`cargo run -p clawd-pq-bandwidth`) puts a block where
-10 % of an assumed 508 signatures are Bunker Falcon-512 signatures with key
-references at 723 data shreds, up from a 685-shred baseline. The baseline is
-a user-supplied figure and 508 is fitted, not measured. Method, sources,
+A reproducible model (`cargo run -p clawd-pq-bandwidth`) puts the median
+block from a 480-block mainnet sample (552 estimated data shreds, 490
+signatures) at 588 data shreds when 10 % of signatures are Bunker
+Falcon-512 signatures with key references. Signatures are counted exactly;
+shreds are estimated from transaction bytes. Method, sources,
 per-block aggregation and trust caveats:
 [PQ-BANDWIDTH.md](PQ-BANDWIDTH.md).
 
