@@ -11,7 +11,7 @@ hold real funds with any of it.**
 
 | | what it is | where |
 |---|---|---|
-| Bunker Mode vault | 3-of-3 post-quantum approval policy (ML-DSA-65, FN-DSA-512, SLH-DSA-SHA2-128s), a Normal / Bunker / DisengagePending / RecoveryPending state machine with timelocks, an M-of-N Ed25519 attester quorum, and a receipt PDA that publishes every approval's PQ keys and signatures. Rust crates, an SBF vault program, LiteSVM tests and a wasm signer for Clawd Connect. | `Solizardking/bunker-mode` (source not yet public) |
+| Bunker Mode vault | 3-of-3 post-quantum approval policy (ML-DSA-65, FN-DSA-512, SLH-DSA-SHA2-128s), a Normal / Bunker / DisengagePending / RecoveryPending state machine with timelocks, an M-of-N Ed25519 attester quorum, and a receipt PDA that publishes every approval's PQ keys and signatures. Rust crates, an SBF vault program, LiteSVM tests and a wasm signer for Clawd Connect. | [Solizardking/bunker-mode](https://github.com/Solizardking/bunker-mode) (public, prototype, unaudited) |
 | Bunkr | Static web app for Squads v4 multisigs ("bunkers") on Clawd Chain: create, fund, propose, approve and execute vault transfers with browser-wallet signing. Offline protocol-conformance tests. No post-quantum features. | [Solizardking/bunkr](https://github.com/Solizardking/bunkr), live testnet app at [bunkr-i6h0.onrender.com](https://bunkr-i6h0.onrender.com) |
 | SDK evidence preflight | Offline script that cross-checks the SDK's unsigned hybrid research records and refuses any record that claims deployment, review or authorization. | [PR #58](https://github.com/Solizardking/clawd-chain-sdk/pull/58) |
 
