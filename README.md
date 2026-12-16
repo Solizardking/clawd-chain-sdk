@@ -123,6 +123,7 @@ let ix = instruction::register(&authority, commitment, vec![kp.scheme()])?;
 - [docs/ROADMAP.md](docs/ROADMAP.md): mainnet-first roadmap, phases and exit criteria
 - [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md): Anza's phases mapped to Clawd Chain
 - [docs/PQ-KEY-REGISTRY-INTEGRATION.md](docs/PQ-KEY-REGISTRY-INTEGRATION.md): integrating the PQ key registry — accounts, instructions, PDA, commitment, end-to-end wallet/verifier flow, deployment status
+- [docs/BUNKER-MODE.md](docs/BUNKER-MODE.md): Bunker Mode cold-storage prototype and Bunkr multisig app, how they relate to the registry, trust boundary
 - [docs/PRIVACY-RINGS.md](docs/PRIVACY-RINGS.md): using Privacy Rings now, and what native support would take
 - [vectors/README.md](vectors/README.md): vector formats for the Lean client
 - [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md): the upstream Solana SDK README
