@@ -49,11 +49,12 @@ from the public RPC on 2026-12-04).
 | crate | what it is | status |
 |---|---|---|
 | [`clawd-chain-cluster`](clawd-chain-cluster) | genesis, shred version, feature set, endpoints, validator keys, faucet constants, exact CLAWD ⇄ lamport formatting/parsing | stable data, no network |
+| [`clawd-pq-bandwidth`](clawd-pq-bandwidth) | reproducible shred and bandwidth model for PQ signatures and Bunker Mode, with cited Agave shred sizes; prints the tables in `docs/PQ-BANDWIDTH.md` | **research** |
 | [`clawd-pq-key-registry-interface`](clawd-pq-key-registry-interface) | PQ key registry wire format: scheme ids, SHA-256 Merkle commitment bound to the Ed25519 authority, inclusion proofs, `Register`/`Replace`/`Remove` instructions, 120-byte record, PDA, reference processor | **experimental**; program id `ArWFpGyeMPSno5dVwcYoHoCuSR2qA8RMHn845AADPWvD` |
 | [`clawd-pq-key-registry-program`](clawd-pq-key-registry-program) | the registry as an ordinary upgradeable SBF program (no validator fork); stores commitments only, does **not** verify PQ signatures | **live on Clawd Chain**, experimental, unaudited; see `docs/POST-QUANTUM-PLAN.md` §5a |
 | [`clawd-pq-registry-v1-compat`](clawd-pq-registry-v1-compat) | client for the official [Solana PQ Key Registry v1](https://github.com/solana-program/pq-key-registry) format: all 11 scheme IDs, height-5 tree, roots, proofs, key files, update lock, PDA, 114-byte account, `Create`/`Update`/`Close`; passes all official KATs, byte-exact with the official crates | **experimental**; own workspace |
 | [`clawd-pq-registry-v1-program`](clawd-pq-registry-v1-program) | v1 on-chain program adapted from the official Apache-2.0 program: spec instructions, account, PDA, error codes 0-9, prefund `Create`, update lock, NotTopLevel checks; 22 Mollusk tests, 10,160-byte SBF build | **experimental, unaudited, not deployed**; placeholder program id |
-| [`clawd-pq-signatures`](clawd-pq-signatures) | `PqSigner` trait, `verify()`, HKDF-SHA512 key derivation from an existing Ed25519 seed; SLH-DSA (default), Falcon-512 (`falcon`), ML-DSA-44 (`ml-dsa`) | **experimental, unaudited** |
+| [`clawd-pq-signatures`](clawd-pq-signatures) | `PqSigner` trait, `verify()`, HKDF-SHA512 key derivation from an existing Ed25519 seed; SLH-DSA (default), Falcon-512 (`falcon`), ML-DSA-44 (`ml-dsa`); `bunker` envelope with registry key references | **experimental, unaudited** |
 | [`clawd-privacy-rings`](clawd-privacy-rings) | typed models + blocking client (`http` feature) for the Helius Solana Privacy Rings indexer (7 methods), configurable base URL | works against Helius mainnet; no Clawd Chain indexer exists yet |
 
 ### Clawd Chain Anchor layer
@@ -78,6 +79,7 @@ export OPENSSL_LIB_DIR=/usr/lib/x86_64-linux-gnu OPENSSL_INCLUDE_DIR=/usr/includ
 cargo check --workspace
 cargo test -p clawd-chain-cluster -p clawd-pq-key-registry-interface -p clawd-pq-key-registry-program
 cargo test -p clawd-pq-signatures --features all-schemes
+cargo test -p clawd-pq-bandwidth
 cargo test -p clawd-privacy-rings --features http
 python3 scripts/clawd/check_vectors.py
 
@@ -123,6 +125,7 @@ let ix = instruction::register(&authority, commitment, vec![kp.scheme()])?;
 - [docs/ROADMAP.md](docs/ROADMAP.md): mainnet-first roadmap, phases and exit criteria
 - [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md): Anza's phases mapped to Clawd Chain
 - [docs/PQ-KEY-REGISTRY-INTEGRATION.md](docs/PQ-KEY-REGISTRY-INTEGRATION.md): integrating the PQ key registry — accounts, instructions, PDA, commitment, end-to-end wallet/verifier flow, deployment status
+- [docs/PQ-BANDWIDTH.md](docs/PQ-BANDWIDTH.md): PQ signature sizes vs. shreds and bandwidth, and how Bunker Mode reduces the extra bytes (research)
 - [docs/BUNKER-MODE.md](docs/BUNKER-MODE.md): Bunker Mode cold-storage prototype and Bunkr multisig app, how they relate to the registry, trust boundary
 - [docs/PRIVACY-RINGS.md](docs/PRIVACY-RINGS.md): using Privacy Rings now, and what native support would take
 - [vectors/README.md](vectors/README.md): vector formats for the Lean client

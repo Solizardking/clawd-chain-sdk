@@ -4,6 +4,7 @@
 exclude = ["anchor", "clawd-pq-registry-v1-compat", "clawd-pq-registry-v1-program"]
 members = [
     "clawd-chain-cluster",
+    "clawd-pq-bandwidth",
     "clawd-pq-key-registry-interface",
     "clawd-pq-key-registry-program",
     "clawd-pq-signatures",
