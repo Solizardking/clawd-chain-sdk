@@ -1,5 +1,12 @@
 # clawd-chain-sdk
 
+> 🦞 CLAWD Chain is entering its mainnet-first era.
+> The mission: ship a production-ready Layer 1 with verifiable execution, secure consensus, and a progressive path toward post-quantum authorization.
+> Mainnet first. Quantum resilience next.
+> Built with Lean. Powered by $CLAWD.
+
+See the [roadmap](docs/ROADMAP.md).
+
 Rust SDK for **Clawd Chain**: Anza's [Solana SDK](https://github.com/anza-xyz/solana-sdk)
 (fork of `916c242f`, all upstream crates unmodified) plus Clawd Chain crates
 for cluster constants, a post-quantum key registry, post-quantum signatures,
@@ -9,8 +16,14 @@ and the Solana Privacy Rings indexer API.
 > on the live chain verifies PQ signatures yet. A PQ key registry program
 > **is** live on Clawd Chain (see
 > [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md) §5a); it stores
-> commitments only and does not verify PQ signatures. There is **no**
-> deployment of it on Solana. Don't protect funds with these keys.
+> commitments only and does not verify PQ signatures. The same Clawd-format
+> registry is also on Solana mainnet at
+> `E47J9WGgbnTUE4fi5s9kfeq3cpgCGXV273itGNEA6weW`, with a byte-for-byte build
+> reproduction in
+> [docs/evidence/pq-registry-mainnet-reproduction.md](docs/evidence/pq-registry-mainnet-reproduction.md);
+> it is upgradeable, unaudited and likewise verifies no PQ signatures. Clawd
+> Chain itself is a single-validator test network. Don't protect funds with
+> these keys.
 
 ## Clawd Chain at a glance
 
@@ -107,6 +120,7 @@ let ix = instruction::register(&authority, commitment, vec![kp.scheme()])?;
 
 ## Docs
 
+- [docs/ROADMAP.md](docs/ROADMAP.md): mainnet-first roadmap, phases and exit criteria
 - [docs/POST-QUANTUM-PLAN.md](docs/POST-QUANTUM-PLAN.md): Anza's phases mapped to Clawd Chain
 - [docs/PQ-KEY-REGISTRY-INTEGRATION.md](docs/PQ-KEY-REGISTRY-INTEGRATION.md): integrating the PQ key registry — accounts, instructions, PDA, commitment, end-to-end wallet/verifier flow, deployment status
 - [docs/PRIVACY-RINGS.md](docs/PRIVACY-RINGS.md): using Privacy Rings now, and what native support would take
