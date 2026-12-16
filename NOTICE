@@ -27,3 +27,9 @@ formerly coral-xyz/anchor), Copyright Coral and the Anchor contributors, license
 under the Apache License, Version 2.0. anchor-lang and @anchor-lang/core are used
 as unmodified dependencies; no Anchor source is vendored. The design also follows
 the in-memory Anchor-compatible runtime in themusebook/clawd-chain (chain/anchor.js).
+
+clawd-pq-registry-v1-compat and clawd-pq-registry-v1-program are adapted from
+solana-program/pq-key-registry (https://github.com/solana-program/pq-key-registry),
+licensed under the Apache License, Version 2.0. clawd-pq-registry-v1-program's
+instruction handlers and its tests/program.rs and CPI-caller fixture come from that
+repository's program/ directory; see clawd-pq-registry-v1-program/NOTICE.
