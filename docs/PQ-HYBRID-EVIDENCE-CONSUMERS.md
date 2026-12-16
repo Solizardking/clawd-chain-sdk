@@ -24,3 +24,9 @@ Evidence links:
 - https://github.com/Solizardking/clawd-chain-sdk/actions/runs/48879094723
 
 This record is intentionally unsigned. Consumer integrations, independent artifact retrieval/replay, signed proof receipts and on-chain attestations are not included.
+
+## Bunker Mode SDK preflight
+
+Run `node scripts/clawd/bunker_evidence_preflight.mjs` from the SDK root (Node.js 22+). Run the same command with `--self-test` for the local regression suite. No dependencies or network are required. It reads the two checked-in research records, compares their verifier revision, ELF digest, run/artifact references, vector count and payload size, then emits a research-only summary. It fails if records claim deployment, release, independent verification or authorization. It does not fetch artifacts, verify signatures, or authenticate evidence. Do not connect this summary to a wallet capability flag.
+
+Keep the public Bunkr demo, the offline mobile PQ lab and actual vault authorization separate. The next SDK milestone is an isolated FN-DSA-only devnet rehearsal with a pinned verifier and disposable test funds, after independent review. Require a vault-bound successful authorization and a receipt for unchanged state when stale, mismatched or missing authorization is denied. Record exact executable digests, cluster, and state readback before making a runtime claim. No release gate is advanced by this preflight.
