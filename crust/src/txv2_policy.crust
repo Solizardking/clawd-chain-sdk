@@ -1,0 +1,67 @@
+// Clawd Chain SDK — EdgeNet TxV2 transaction policy, written in Crust.
+//
+// Facts are from docs/EDGENET-TXV2-INTEROP.md and the SDK README:
+//   * EdgeNet genesis  wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk
+//   * Clawd Chain genesis  BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP
+//   * the TxV2 client payload limit is 8,192 bytes (the Bunkr public
+//     fixture that round-trips is 3,906 bytes)
+// This package builds and validates policy only: no signer, no RPC, no
+// transaction construction — per the interop doc, the Rust SDK takes
+// no transaction signer change from this work, and a local limit check
+// is not a network acceptance result.
+
+// The fixture policy for the EdgeNet slice (P0 grammar, fixture mode).
+policy edgenet_txv2 {
+  chain solana.edgenet;
+  asset sol;
+  amount 1000000 lamports;
+  recipient quote;
+  finality finalized;
+  pq_signature none;
+  encryption none;
+  boundary public_fixture;
+  bind request;
+}
+
+// The TxV2 client payload limit, in bytes.
+fn txv2_max_payload() -> u64 {
+    8192
+}
+
+// A payload is within the client limit iff it is non-empty and no
+// larger than 8,192 bytes (chained comparison).
+fn payload_within_limit(size: u64) -> bool {
+    0 < size <= 8192
+}
+
+// Classify a cluster by its genesis hash. Unknown clusters trap:
+// callers that want a boolean answer use cluster_known /
+// validate_tx_policy, which fail closed instead.
+fn classify_cluster(genesis: str) -> str {
+    match genesis {
+        "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk" => "edgenet",
+        "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP" => "clawd-chain",
+        _ => trap("unknown cluster genesis"),
+    }
+}
+
+fn cluster_known(genesis: str) -> bool {
+    match genesis {
+        "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk" => true,
+        "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP" => true,
+        _ => false,
+    }
+}
+
+fn is_edgenet(genesis: str) -> bool {
+    genesis == "wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk"
+}
+
+// The TxV2 policy gate for offline builders/validators: the cluster
+// must be a known one, the payload must fit the client limit, and the
+// mode must be an offline one. "live" — like every other unrecognized
+// mode — fails closed; nothing here talks to a network.
+fn validate_tx_policy(genesis: str, payload_size: u64, mode: str) -> bool {
+    (mode == "offline" || mode == "fixture") && cluster_known(genesis)
+        && payload_within_limit(payload_size)
+}
