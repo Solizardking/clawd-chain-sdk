@@ -1,10 +1,10 @@
-"""Tests for the SDK's Dionysus package (dio/).
+"""Tests for the SDK's Crust package (crust/).
 
-Every Dionysus case runs through BOTH the reference interpreter and
+Every Crust case runs through BOTH the reference interpreter and
 the compiled Python backend; the two must agree. The compiled
-edgenet_txv2 policy is additionally checked against Dionysus core.py
+edgenet_txv2 policy is additionally checked against Crust core.py
 itself (identical receipts). Vendored stdlib copies are hash-checked
-against the upstream Dionysus stdlib when a checkout is available.
+against the upstream Crust stdlib when a checkout is available.
 """
 import hashlib
 import importlib.util
@@ -13,8 +13,8 @@ import sys
 import unittest
 from pathlib import Path
 
-DIO_DIR = Path(__file__).resolve().parents[1]
-HOME = Path(os.environ.get("DIONYSUS_HOME", DIO_DIR.parents[1] / "dionysus-lang"))
+CRUST_DIR = Path(__file__).resolve().parents[1]
+HOME = Path(os.environ.get("CRUST_HOME", CRUST_DIR.parents[1] / "crust-lang"))
 sys.path.insert(0, str(HOME))
 
 from compiler import interp  # noqa: E402
@@ -28,14 +28,14 @@ CLAWD = "BjbvUdJLreJzCfVEQZHi3D4QttNyp3P5mNXEvHw56kBP"
 
 
 def load(name):
-    src = (DIO_DIR / "src" / f"{name}.dio").read_text()
+    src = (CRUST_DIR / "src" / f"{name}.crust").read_text()
     module = parse_source(src)
     protections = check_module(module)
     text = generate_python(module, protections)
-    tmp = DIO_DIR / "build" / f"_test_{name}.py"
+    tmp = CRUST_DIR / "build" / f"_test_{name}.py"
     tmp.parent.mkdir(exist_ok=True)
     tmp.write_text(text)
-    spec = importlib.util.spec_from_file_location(f"dio_{name}", tmp)
+    spec = importlib.util.spec_from_file_location(f"crust_{name}", tmp)
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
     return interp.load_module(src), gen
@@ -45,7 +45,7 @@ def outcome(fn, *args):
     try:
         return ("ok", fn(*args))
     except Exception as exc:  # noqa: BLE001
-        if type(exc).__name__ == "DionysusTrap":
+        if type(exc).__name__ == "CrustTrap":
             return ("trap", str(exc))
         raise
 
@@ -97,7 +97,7 @@ class TxV2Tests(unittest.TestCase):
     def test_policy_receipts_match_core(self):
         # core.lower (the legacy P0 path) accepts policy-only sources;
         # extract the policy declaration from the mixed module.
-        src = (DIO_DIR / "src" / "txv2_policy.dio").read_text()
+        src = (CRUST_DIR / "src" / "txv2_policy.crust").read_text()
         start = src.index("policy edgenet_txv2")
         depth = 0
         end = start
@@ -127,13 +127,13 @@ class TxV2Tests(unittest.TestCase):
 class VendoredStdlibTests(unittest.TestCase):
     def test_vendored_copies_match_upstream(self):
         for name in ["chains", "amounts", "policy"]:
-            vendored = DIO_DIR / "src" / f"{name}.dio"
-            upstream = HOME / "stdlib" / f"{name}.dio"
+            vendored = CRUST_DIR / "src" / f"{name}.crust"
+            upstream = HOME / "stdlib" / f"{name}.crust"
             if not upstream.exists():
-                self.skipTest("upstream Dionysus checkout not available")
+                self.skipTest("upstream Crust checkout not available")
             self.assertEqual(hashlib.sha256(vendored.read_bytes()).hexdigest(),
                              hashlib.sha256(upstream.read_bytes()).hexdigest(),
-                             f"{name}.dio differs from upstream stdlib")
+                             f"{name}.crust differs from upstream stdlib")
 
     def test_vendored_chains_runs(self):
         module, gen = load("chains")

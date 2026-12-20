@@ -1,4 +1,4 @@
-// Clawd Chain SDK — EdgeNet TxV2 transaction policy, written in Dionysus.
+// Clawd Chain SDK — EdgeNet TxV2 transaction policy, written in Crust.
 //
 // Facts are from docs/EDGENET-TXV2-INTEROP.md and the SDK README:
 //   * EdgeNet genesis  wnK3YuJPu95kQmNkCsSNZVphQBANPDxqXVrwBQndFWk
