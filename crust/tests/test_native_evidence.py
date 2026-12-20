@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from crust.native_evidence import inspect_canary
+from native_evidence import inspect_canary
 
 
 class NativeEvidenceTests(unittest.TestCase):
