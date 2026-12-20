@@ -16,6 +16,21 @@ additive — nothing in the Rust workspace changes.
 | `src/policy.crust` | Vendored stdlib policy constructs |
 | `build.py` | Compiles every `src/*.crust` to Python + IR-JSON under `build/`, then runs the tests |
 | `tests/test_dio.py` | Interpreter-vs-compiled differential tests, a receipt differential against Crust `core.py`, and the vendoring hash check |
+| `client.py` | SDK client for the Crust toolchain (compiler + prover + verifier): `compile_spec`, `prove_spec`, `read_receipt`, `verify_receipt` over the toolchain's `crust` CLI in `$CRUST_HOME` |
+| `examples/solana_transfer.crust` | Vendored Crust chain spec (from the Crust repo's `chains/examples/`): a Solana program-owned transfer with five model-level obligations |
+| `tests/test_client.py` | End-to-end client tests: compile + prove + verify the Solana example locally (skipped without a Crust checkout / Lean toolchain) |
+
+## Toolchain client
+
+`crust/client.py` wraps the Crust toolchain so SDK consumers can
+formally verify a program *spec* — for Solana, Bitcoin, Ethereum or
+Zcash — in the one Crust language: compile the spec to a per-chain
+verification package (Lean model module + `crust/obligations/v1`
+manifest), prove the obligations, and read/verify the resulting
+`crust/verification-receipt/v1` receipt. Fidelity is **model-level**:
+a proved obligation is a kernel-checked statement about the chain's
+Lean execution model in the Crust repository, never about deployed
+bytecode. See the Crust repo's `docs/crust-toolchain.md`.
 
 ## Boundaries
 
