@@ -67,3 +67,19 @@ python3 crust/build.py --no-test  # compile only
   mechanism when the compiler grows one.
 - A Rust-side binding that consumes the IR-JSON the compiler emits,
   so the same policy can be checked by both implementations.
+
+## Inspect the exact native canary
+
+From this SDK repository root:
+
+```sh
+python3 -m crust.native_evidence /path/to/checked-debit.so
+python3 -m crust.native_evidence /path/to/checked-debit.so --crust-home /path/to/Crust --replay-proof
+```
+
+Identity mode matches the 232-byte reference image, but does not run a proof.
+Replay mode requires Lean 4.36.0 and the exact pinned proof source from Crust
+commit `29d5611db9ec2880a875b409682657b6ce8c6e3e`. It checks the source pin
+before running Lean on a local snapshot of the input artifact. The evidence
+reports the instruction theorem separately from runtime replay, which this
+SDK command does not run. No transactions, RPC requests or user keys are used.
